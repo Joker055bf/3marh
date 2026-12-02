@@ -10,7 +10,7 @@ import { Tenant } from '../types';
 import { useTranslation } from '../hooks/useTranslation';
 import { usePermissions } from '../hooks/usePermissions';
 import AccessDenied from '../components/AccessDenied';
-import { calculateEndDate, formatDateForDisplay, formatDateForUi, parseDate, formatDateForInput, formatDateForDisplayPadded, getTodayUtc } from '../utils/dateUtils';
+import { calculateEndDate, formatDateForDisplay, formatDateForUi, parseDate, formatDateForInput, formatDateForDisplayPadded, getTodayUtc, isInRenewedContract } from '../utils/dateUtils';
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 
@@ -297,7 +297,7 @@ const TenantsPage: React.FC = () => {
       }
 
       // Future: Start date > today
-      const isFuture = startDate.getTime() > todayUtc.getTime();
+      const isFuture = startDate.getTime() > todayUtc.getTime() && !isInRenewedContract(tenant, todayUtc);
 
       // Past: Not Active and Not Future (and implicitly check end date for clarity)
       // Actually simpler: !isActive && !isFuture

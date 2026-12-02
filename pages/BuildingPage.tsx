@@ -21,7 +21,7 @@ import {
 } from '../services/dbService';
 import { Payment, Tenant } from '../types';
 import { useTranslation } from '../hooks/useTranslation';
-import { parseDate, calculateEndDate, formatDateForDisplay, formatDateForUi, formatDateForInput, formatDateForDisplayPadded, getTodayUtc } from '../utils/dateUtils';
+import { parseDate, calculateEndDate, formatDateForDisplay, formatDateForUi, formatDateForInput, formatDateForDisplayPadded, getTodayUtc, isInRenewedContract } from '../utils/dateUtils';
 import { useAuth } from '../contexts/AuthContext';
 import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
@@ -443,7 +443,7 @@ const BuildingPage: React.FC = () => {
         isActive = effectiveEndDate.getTime() >= todayUtc.getTime();
       }
 
-      const isFuture = startDate.getTime() > todayUtc.getTime();
+      const isFuture = startDate.getTime() > todayUtc.getTime() && !isInRenewedContract(tenant, todayUtc);
       const isPast = !isActive && !isFuture;
 
       if (filter === 'active') return isActive && !isFuture && !hasBeenTerminated;

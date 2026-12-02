@@ -166,3 +166,21 @@ export const formatDateForUi = (date: Date | string | null | undefined, fallback
     const s = formatDateForDisplay(date, fallback, separator);
     return s ? '\u200E' + s : s;
 };
+
+/**
+ * True when a tenant's newest contract starts in the future but the contract it
+ * renewed (the last one in history) still covers today — e.g. a contract renewed
+ * before it ended. Such a tenant is a current tenant, not an upcoming one.
+ */
+export const isInRenewedContract = (
+  tenant: { history?: { startDate: string; duration: number; durationUnit?: 'months' | 'years'; terminationDate?: string }[] },
+  todayUtc: Date
+): boolean => {
+  const previous = tenant.history?.[tenant.history.length - 1];
+  if (!previous) return false;
+  const start = parseDate(previous.startDate);
+  const end = parseDate(previous.terminationDate || calculateEndDate(previous.startDate, Number(previous.duration), previous.durationUnit));
+  if (!start || !end) return false;
+  const t = todayUtc.getTime();
+  return start.getTime() <= t && (previous.terminationDate ? end.getTime() > t : end.getTime() >= t);
+};

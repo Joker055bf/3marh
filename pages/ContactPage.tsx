@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { tr } from '../utils/tr';
 import { useNavigate } from 'react-router-dom';
 import emailjs from '@emailjs/browser';
 import Layout from '../components/Layout';
@@ -44,7 +45,7 @@ const ContactPage: React.FC = () => {
             const message = formData.get('message') as string;
             const mailtoLink = `mailto:joker.bo.jd@gmail.com?subject=رسالة من ${encodeURIComponent(name)} - ${encodeURIComponent(email)}&body=${encodeURIComponent(message)}`;
             window.open(mailtoLink, '_blank');
-            setSuccess('تم فتح تطبيق البريد لإرسال رسالتك مباشرة');
+            setSuccess(tr('تم فتح تطبيق البريد لإرسال رسالتك مباشرة'));
             form.current?.reset();
             console.error('EmailJS failed, opened mailto fallback:', err.text);
           }
@@ -54,24 +55,25 @@ const ContactPage: React.FC = () => {
 
   return (
     <Layout>
-      <div className="min-h-screen p-4 flex flex-col items-center justify-center">
+      <div className="min-h-[calc(100dvh-2rem)] py-4 flex flex-col items-center justify-center">
         {/* Header */}
         <div className="w-full max-w-md flex items-center mb-6 relative">
           <button
             onClick={() => navigate(-1)}
-            className="absolute left-0 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-colors"
+            aria-label={tr('رجوع')}
+            className="absolute start-0 icon-btn bg-white/70 dark:bg-slate-800/70"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 rtl:rotate-180">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
             </svg>
           </button>
-          <h1 className="text-2xl font-bold text-center w-full text-blue-700 dark:text-blue-400">
+          <h1 className="font-display text-2xl font-bold text-center w-full text-slate-950 dark:text-white">
             {t('contactPage.title')}
           </h1>
         </div>
 
         {/* Contact Form Card */}
-        <div className="glass-card rounded-[2rem] w-full max-w-md overflow-hidden relative animate-scale-in border border-white/60 dark:border-slate-700/60 shadow-2xl p-8">
+        <div className="glass-card rounded-[2rem] w-full max-w-md overflow-hidden relative animate-scale-in">
           
           <div className="text-center mb-8">
             <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
@@ -119,7 +121,7 @@ const ContactPage: React.FC = () => {
                   id="user_name"
                   required
                   placeholder={t('contactPage.name')}
-                  className="block w-full pl-3 pr-10 py-3 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm"
+                  className="block w-full pl-3 pr-10 py-3 text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-4 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm"
                 />
               </div>
             </div>
@@ -140,7 +142,7 @@ const ContactPage: React.FC = () => {
                   id="user_email"
                   required
                   placeholder={t('contactPage.email')}
-                  className="block w-full pl-3 pr-10 py-3 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm"
+                  className="block w-full pl-3 pr-10 py-3 text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-4 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm"
                 />
               </div>
             </div>
@@ -155,15 +157,15 @@ const ContactPage: React.FC = () => {
                 required
                 rows={4}
                 placeholder={t('contactPage.message')}
-                className="block w-full p-3 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm resize-none"
+                className="block w-full px-4 py-3 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-4 focus:ring-blue-500/15 focus:border-slate-900 outline-none transition-all shadow-sm resize-none dark:focus:border-slate-300"
               ></textarea>
             </div>
 
             <button
               type="submit"
               disabled={isSending}
-              className={`w-full py-3.5 px-4 rounded-xl text-white font-bold text-lg shadow-lg shadow-blue-500/30 transition-all duration-300 flex items-center justify-center gap-2 
-                ${isSending ? 'bg-blue-400 cursor-not-allowed' : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transform hover:-translate-y-1 active:scale-95 hover:shadow-blue-600/40'}`}
+              className={`w-full py-3.5 px-4 rounded-xl text-white font-bold text-lg shadow-lg transition-all duration-300 flex items-center justify-center gap-2 
+                ${isSending ? 'bg-blue-400 cursor-not-allowed' : 'bg-slate-950 dark:bg-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-200 transform hover:-translate-y-1 active:scale-95 '}`}
             >
               {isSending ? (
                 <>

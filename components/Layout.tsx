@@ -1,18 +1,14 @@
 import React from 'react';
-import { useAuth } from '../contexts/AuthContext';
-import { useTranslation } from '../hooks/useTranslation';
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
+// Each page renders its own Layout, so the enter animation replays on every route change.
 const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const { user, logout } = useAuth();
-  const { t } = useTranslation();
-
   return (
-    <div className="min-h-screen text-slate-800 dark:text-slate-200 transition-colors duration-300 relative bg-transparent">
-      <div className="container mx-auto p-4 max-w-4xl animate-fade-in">
+    <div className="min-h-screen text-slate-800 dark:text-slate-200 relative bg-transparent">
+      <div className="container mx-auto px-4 pt-3 pb-8 max-w-4xl page-enter">
         {children}
       </div>
     </div>

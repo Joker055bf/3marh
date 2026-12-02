@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { tr } from '../utils/tr';
+import { Icon, EmptyState } from '../components/ui';
 import { useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Header from '../components/Header';
@@ -240,7 +242,18 @@ const ExpensesPage: React.FC = () => {
         <Layout>
             <Header title={`${t('expensesPage.title')} - ${decodedBuildingName}`} showBackButton backTo={`/${buildingName}`} />
 
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 mb-4">
+            {/* Total + filter + actions */}
+            <section className="surface p-4 mb-5 animate-fade-in">
+                <div className="tile-peach rounded-[1.4rem] p-4 mb-4 flex items-center justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-bold opacity-75">{t('expensesPage.total')}</p>
+                        <p className="font-display text-3xl font-bold mt-1 font-inter">{totalExpenses.toFixed(2)}</p>
+                    </div>
+                    <span className="flex-none h-12 w-12 rounded-2xl bg-white/60 dark:bg-white/10 flex items-center justify-center">
+                        <Icon name="receipt" className="w-6 h-6" />
+                    </span>
+                </div>
+
                 <DateRangeFilter
                     fromDate={fromDate}
                     toDate={toDate}
@@ -251,18 +264,17 @@ const ExpensesPage: React.FC = () => {
                         setToDate('');
                     }}
                 />
+
                 {isOwner && (
-                    <div className="flex flex-wrap gap-2 mt-4">
-                        <button onClick={() => setIsModalOpen(true)} className="flex-1 min-w-[140px] flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white px-5 py-2.5 rounded-xl shadow-md shadow-green-500/20 transition-all duration-200 text-sm font-bold active:scale-[0.98]">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                            </svg>
+                    <div className="grid grid-cols-2 gap-2 mt-4">
+                        <button onClick={() => setIsModalOpen(true)} className="btn-primary py-3 rounded-2xl text-sm">
+                            <Icon name="plus" className="w-5 h-5" />
                             {t('expensesPage.add')}
                         </button>
-                        <button onClick={handleShareReport} disabled={isSharing} className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-5 py-2.5 rounded-xl shadow-md shadow-blue-500/20 transition-all duration-200 text-sm font-bold active:scale-[0.98] ${isSharing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                        <button onClick={handleShareReport} disabled={isSharing} className={`btn-soft py-3 rounded-2xl text-sm ${isSharing ? 'opacity-70 cursor-wait' : ''}`}>
                             {isSharing ? (
                                 <>
-                                    <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                     </svg>
@@ -279,60 +291,54 @@ const ExpensesPage: React.FC = () => {
                         </button>
                     </div>
                 )}
-            </div>
+            </section>
 
             {expenses.length > 0 ? (
-                <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-700">
-                        <h2 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{t('expensesPage.total')}</h2>
-                        <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-full">{expenses.length}</span>
-                            <span className="text-base font-black text-rose-600 dark:text-rose-400 font-inter">{totalExpenses.toFixed(2)}</span>
-                        </div>
+                <>
+                    <div className="flex items-center justify-between mb-3 px-1">
+                        <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">{tr('المصروفات')}</h2>
+                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full px-3 py-1">{expenses.length}</span>
                     </div>
-                    <table className="w-full text-start">
-                        <thead className="bg-slate-50 dark:bg-slate-700/50">
-                            <tr>
-                                <th className="p-3 text-xs font-bold text-slate-500 dark:text-slate-300 text-right">{t('expensesPage.date')}</th>
-                                <th className="p-3 text-xs font-bold text-slate-500 dark:text-slate-300">{t('expensesPage.note')}</th>
-                                <th className="p-3 text-xs font-bold text-slate-500 dark:text-slate-300 text-left">{t('expensesPage.amount')}</th>
-                                {isOwner && <th className="p-3 w-16"></th>}
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                            {expenses.map((expense) => (
-                                <tr key={expense.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
-                                    <td className="p-3 text-sm text-slate-600 dark:text-slate-300 font-inter whitespace-nowrap text-right" style={{ direction: 'ltr' }}>{formatDateForDisplayPadded(expense.date, '', '/')}</td>
-                                    <td className="p-3 text-sm text-slate-800 dark:text-slate-200">{expense.note}</td>
-                                    <td className="p-3 text-sm font-bold text-slate-900 dark:text-slate-100 font-inter text-left">{expense.amount.toFixed(2)}</td>
-                                    {isOwner && (
-                                        <td className="p-3 text-sm text-left">
-                                            <button onClick={() => promptDelete(expense)} className="text-red-500 hover:text-red-700 font-medium transition-colors">
-                                                {t('expensesPage.delete')}
-                                            </button>
-                                        </td>
-                                    )}
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                    <div className="surface divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden stagger">
+                        {expenses.map((expense) => (
+                            <div key={expense.id} className="flex items-center gap-3 p-4">
+                                <span className="flex-none h-11 w-11 rounded-2xl tile-peach flex items-center justify-center">
+                                    <Icon name="receipt" className="w-5 h-5" />
+                                </span>
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-sm font-bold text-slate-950 dark:text-white truncate">{expense.note || '—'}</p>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 font-inter mt-0.5"><span dir="ltr">{formatDateForDisplayPadded(expense.date, '', '/')}</span></p>
+                                </div>
+                                <p className="flex-none font-display text-base font-bold text-slate-950 dark:text-white font-inter">{expense.amount.toFixed(2)}</p>
+                                {isOwner && (
+                                    <button
+                                        onClick={() => promptDelete(expense)}
+                                        aria-label={t('expensesPage.delete')}
+                                        title={t('expensesPage.delete')}
+                                        className="flex-none h-9 w-9 rounded-full flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
+                                    >
+                                        <Icon name="trash" className="w-4 h-4" />
+                                    </button>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </>
             ) : (
-                <div className="text-center py-14 px-6 bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">
-                    <p className="text-4xl mb-3">🧾</p>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium">{t('expensesPage.noExpenses')}</p>
+                <EmptyState icon="receipt" text={t('expensesPage.noExpenses')}>
                     {isOwner && (
-                        <button onClick={() => setIsModalOpen(true)} className="mt-4 text-blue-600 dark:text-blue-400 hover:underline font-bold">
+                        <button onClick={() => setIsModalOpen(true)} className="btn-primary mt-5 rounded-full text-sm">
+                            <Icon name="plus" className="w-5 h-5" />
                             {t('expensesPage.addNew')}
                         </button>
                     )}
-                </div>
+                </EmptyState>
             )}
 
             <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={t('expensesPage.addModalTitle')}>
                 <div className="space-y-4">
                     <div>
-                        <label className="block mb-1">{t('expensesPage.date')}</label>
+                        <label className="field-label">{t('expensesPage.date')}</label>
                         <div className="relative" style={{ direction: 'ltr' }}>
                             <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none z-10">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-slate-400">
@@ -341,7 +347,7 @@ const ExpensesPage: React.FC = () => {
                             </div>
                             <div
                                 onClick={() => setShowDatePicker(true)}
-                                className="w-full p-2 text-left ps-10 border border-slate-300 dark:border-slate-600 rounded-md bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 cursor-pointer"
+                                className="w-full px-3.5 py-2.5 text-left ps-10 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 cursor-pointer"
                                 style={{ fontFamily: 'Inter, sans-serif' }}
                             >
                                 {formatDateForDisplayPadded(newExpense.date, '', '/')}
@@ -349,16 +355,16 @@ const ExpensesPage: React.FC = () => {
                         </div>
                     </div>
                     <div>
-                        <label className="block mb-1">{t('expensesPage.note')}</label>
-                        <input type="text" value={newExpense.note} onChange={e => setNewExpense(p => ({ ...p, note: e.target.value }))} className="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-md bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200" />
+                        <label className="field-label">{t('expensesPage.note')}</label>
+                        <input type="text" value={newExpense.note} onChange={e => setNewExpense(p => ({ ...p, note: e.target.value }))} className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200" />
                     </div>
                     <div>
-                        <label className="block mb-1">{t('expensesPage.amount')}</label>
-                        <input type="number" value={newExpense.amount} onChange={e => setNewExpense(p => ({ ...p, amount: e.target.value }))} className="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-md bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200" />
+                        <label className="field-label">{t('expensesPage.amount')}</label>
+                        <input type="number" value={newExpense.amount} onChange={e => setNewExpense(p => ({ ...p, amount: e.target.value }))} className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200" />
                     </div>
                     <div className="flex justify-end gap-3">
-                        <button onClick={() => setIsModalOpen(false)} className="bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 px-5 py-2.5 rounded-2xl font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">{t('expensesPage.cancel')}</button>
-                        <button onClick={handleAddExpense} className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-5 py-2.5 rounded-2xl font-bold shadow-lg shadow-blue-500/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-300">{t('expensesPage.add')}</button>
+                        <button onClick={() => setIsModalOpen(false)} className="btn-soft px-5 py-2.5">{t('expensesPage.cancel')}</button>
+                        <button onClick={handleAddExpense} className="btn-primary px-6 py-2.5">{t('expensesPage.add')}</button>
                     </div>
                 </div>
             </Modal>
@@ -373,14 +379,14 @@ const ExpensesPage: React.FC = () => {
                         {t('expensesPage.deleteModalMessage')}
                     </p>
                     {expenseToDelete && (
-                        <div className="bg-slate-100 dark:bg-slate-700 p-3 rounded-md text-slate-900 dark:text-slate-200">
+                        <div className="bg-slate-100 dark:bg-slate-700 p-3 rounded-lg text-slate-900 dark:text-slate-200">
                             <p><span className="font-semibold">{t('expensesPage.date')}:</span> <span style={{ direction: 'ltr' }} className="inline-block">{expenseToDelete.date}</span></p>
                             <p><span className="font-semibold">{t('expensesPage.note')}:</span> {expenseToDelete.note}</p>
                             <p><span className="font-semibold">{t('expensesPage.amount')}:</span> {expenseToDelete.amount.toFixed(2)}</p>
                         </div>
                     )}
                     <div className="flex justify-end gap-3">
-                        <button type="button" onClick={() => setIsDeleteModalOpen(false)} className="bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 px-5 py-2.5 rounded-2xl font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">{t('expensesPage.cancel')}</button>
+                        <button type="button" onClick={() => setIsDeleteModalOpen(false)} className="btn-soft px-5 py-2.5">{t('expensesPage.cancel')}</button>
                         <button type="button" onClick={handleConfirmDelete} className="bg-gradient-to-r from-red-500 to-rose-600 text-white px-5 py-2.5 rounded-2xl font-bold shadow-lg shadow-red-500/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-300">{t('expensesPage.delete')}</button>
                     </div>
                 </div>
@@ -399,7 +405,7 @@ const ExpensesPage: React.FC = () => {
                             href={downloadUrl}
                             download={shareableFile.name}
                             onClick={() => setTimeout(() => setShareFallbackOpen(false), 300)}
-                            className="inline-block w-full bg-blue-600 text-white px-6 py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 mt-4"
+                            className="inline-block w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white px-6 py-3 rounded-lg shadow-soft hover:shadow-lg transition-all duration-300 mt-4"
                         >
                             {t('share.downloadButton')}
                         </a>
@@ -419,7 +425,7 @@ const ExpensesPage: React.FC = () => {
                     <div className="flex justify-center mt-6">
                         <button
                             onClick={() => setIsErrorModalOpen(false)}
-                            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                            className="bg-slate-950 dark:bg-white dark:text-slate-950 text-white px-6 py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors"
                         >
                             {t('settings.buttons.back')}
                         </button>

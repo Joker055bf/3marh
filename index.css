@@ -2,60 +2,184 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom Styles */
+/* ============================================================
+   3marh — "Bento" visual identity
+   Off-white canvas, white rounded cards, bold black type,
+   black primary actions, an iris (violet) accent and pastel tiles.
+   Colours come from tailwind.config.js; this file adds the canvas,
+   shared surfaces, buttons, fields and the motion system.
+   ============================================================ */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.25, 1, 0.5, 1);
+  --canvas: #f4f4f1;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0e0e0d;
+  color-scheme: dark;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  font-family: 'Cairo', sans-serif;
+  font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
   font-feature-settings: 'locl' 0;
   -moz-font-feature-settings: 'locl' 0;
   -webkit-font-feature-settings: 'locl' 0;
-  @apply bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 transition-colors duration-300;
-  background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.06), transparent 50%),
-                    radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.06), transparent 50%),
-                    radial-gradient(circle at center, rgba(236, 72, 153, 0.02), transparent 70%);
-  background-attachment: scroll;
+  @apply text-slate-900 dark:text-slate-100;
+  background-color: var(--canvas);
+  min-height: 100dvh;
+  transition: background-color 0.35s var(--ease-soft), color 0.35s var(--ease-soft);
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.01em;
 }
 
 ::selection {
-  background-color: rgba(99, 102, 241, 0.25);
+  background-color: rgba(91, 61, 237, 0.2);
   color: inherit;
 }
 
-/* Custom Scrollbar for a premium feel */
+:focus-visible {
+  outline: 2px solid #5b3ded;
+  outline-offset: 2px;
+}
+
+/* Thin scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent; 
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(156, 163, 175, 0.4); 
+  background: rgba(118, 118, 111, 0.35);
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(107, 114, 128, 0.7); 
+  background: rgba(87, 87, 82, 0.6);
 }
 
-/* Glassmorphism Utilities */
-.glass {
-  @apply bg-white/75 dark:bg-slate-800/75 backdrop-blur-xl border border-white/30 dark:border-slate-700/40 shadow-sm;
-}
+@layer components {
+  /* ---------- Surfaces ---------- */
 
-.glass-card {
-  @apply bg-white/85 dark:bg-slate-800/85 backdrop-blur-xl border border-white/50 dark:border-slate-700/40 shadow-xl shadow-slate-200/50 dark:shadow-slate-900/50;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
+  /* Bars (top bars, bottom navigation): solid, flat, hairline border */
+  .glass {
+    @apply bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800;
+  }
 
-.glass-card:hover {
-  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.12);
-}
+  /* Big content panels */
+  .glass-card {
+    @apply bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800;
+    transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+  }
 
-/* Hide scrollbar but keep scroll function */
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  /* Standard bento card */
+  .surface {
+    @apply bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-[1.75rem];
+  }
+
+  /* Interactive card: lifts gently on hover, presses on tap */
+  .card-hover {
+    transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    @apply shadow-lift;
+  }
+  .card-hover:active {
+    transform: translateY(0) scale(0.99);
+  }
+
+  /* The dark "hero" tile (black in light mode, iris in dark mode) */
+  .brand-hero {
+    background:
+      radial-gradient(70% 90% at 100% 0%, rgba(138, 121, 253, 0.45), transparent 60%),
+      radial-gradient(60% 80% at 0% 100%, rgba(230, 196, 124, 0.18), transparent 60%),
+      #0e0e0d;
+  }
+  .dark .brand-hero {
+    background:
+      radial-gradient(70% 90% at 100% 0%, rgba(173, 165, 255, 0.35), transparent 60%),
+      linear-gradient(145deg, #4d2fd1, #352685);
+  }
+
+  /* Square logo mark */
+  .brand-mark {
+    @apply inline-flex items-center justify-center rounded-2xl text-white bg-slate-950 dark:bg-blue-600;
+  }
+
+  /* Pastel tiles for stats and icons */
+  .tile-mint { background: #d9f2e3; color: #14532d; }
+  .tile-lilac { background: #e7e2ff; color: #3f29a9; }
+  .tile-peach { background: #ffe3d6; color: #9a3412; }
+  .tile-lemon { background: #f6efc2; color: #713f12; }
+  .tile-sky { background: #dcecfb; color: #1e3a5f; }
+  .dark .tile-mint { background: rgba(34, 197, 94, 0.14); color: #a7f3c4; }
+  .dark .tile-lilac { background: rgba(138, 121, 253, 0.18); color: #cfcaff; }
+  .dark .tile-peach { background: rgba(249, 115, 22, 0.15); color: #fed7c3; }
+  .dark .tile-lemon { background: rgba(234, 179, 8, 0.14); color: #fbeeb0; }
+  .dark .tile-sky { background: rgba(56, 152, 236, 0.15); color: #cfe5fb; }
+
+  /* Segmented control (filters) */
+  .segmented {
+    @apply inline-flex gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80;
+  }
+  .segmented > button {
+    @apply px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap;
+  }
+  .segmented > button[aria-pressed="true"] {
+    @apply bg-white text-slate-950 shadow-soft dark:bg-slate-950 dark:text-white;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-bold select-none;
+    transition: transform 0.2s var(--ease-out), box-shadow 0.25s var(--ease-out), background-color 0.2s ease, color 0.2s ease;
+  }
+  .btn-primary {
+    @apply btn bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+  }
+  .btn-soft {
+    @apply btn bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700;
+  }
+  .icon-btn {
+    @apply inline-flex items-center justify-center w-10 h-10 rounded-full text-slate-700 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-out);
+  }
+
+  /* ---------- Fields ---------- */
+  .field {
+    @apply w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 placeholder:text-slate-400
+      dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  .field:focus {
+    @apply outline-none border-slate-900 bg-white dark:border-slate-300 dark:bg-slate-950;
+    box-shadow: 0 0 0 4px rgba(91, 61, 237, 0.12);
+  }
+  .field-label {
+    @apply block mb-1.5 text-sm font-bold text-slate-600 dark:text-slate-300;
+  }
+
+  /* Large page title used by the top bars */
+  .page-title {
+    @apply font-display text-2xl font-bold text-slate-950 dark:text-white;
+  }
+}
 
 input,
 textarea,
@@ -64,28 +188,180 @@ button {
   font-family: inherit;
 }
 
-/* Modern Input Focus */
+/* Softer, consistent focus treatment for every input in the app */
 input:focus,
 textarea:focus,
 select:focus {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Modern Button Base */
 button {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 0.2s;
+  transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-button:active {
+button:not(:disabled):active {
   transform: scale(0.97);
 }
 
-/* Styles for PDF export */
+/* Hide scrollbar but keep scroll function */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ============================================================
+   Motion
+   ============================================================ */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes sheetIn {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-fade-in {
+  animation: riseIn 0.45s var(--ease-out) backwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.35s var(--ease-out) backwards;
+}
+
+/* Page enter: every route change fades and rises in */
+.page-enter {
+  animation: riseIn 0.5s var(--ease-out) backwards;
+}
+
+/* Lists: children appear one after another */
+.stagger > * {
+  animation: riseIn 0.5s var(--ease-out) backwards;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.stagger > *:nth-child(2) { animation-delay: 0.06s; }
+.stagger > *:nth-child(3) { animation-delay: 0.10s; }
+.stagger > *:nth-child(4) { animation-delay: 0.14s; }
+.stagger > *:nth-child(5) { animation-delay: 0.18s; }
+.stagger > *:nth-child(6) { animation-delay: 0.22s; }
+.stagger > *:nth-child(7) { animation-delay: 0.26s; }
+.stagger > *:nth-child(8) { animation-delay: 0.30s; }
+.stagger > *:nth-child(n+9) { animation-delay: 0.34s; }
+
+.animate-float {
+  animation: floatY 5s ease-in-out infinite;
+}
+
+/* Modal: sheet from the bottom on phones, gentle scale on larger screens */
+.modal-backdrop {
+  animation: fadeIn 0.25s var(--ease-soft) backwards;
+}
+.modal-panel {
+  animation: scaleIn 0.32s var(--ease-out) backwards;
+}
+
+/* Skeleton shimmer */
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #efefec 25%, #e4e4e0 50%, #efefec 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: 8px;
+}
+
+.dark .skeleton {
+  background: linear-gradient(90deg,
+    rgba(41, 41, 39, 0.5) 25%,
+    rgba(63, 63, 59, 0.6) 50%,
+    rgba(41, 41, 39, 0.5) 75%
+  );
+  background-size: 200% 100%;
+}
+
+/* Scrolling title (long building names in the header) */
+@keyframes scroll-rtl {
+  0%, 20% { transform: translateX(0); }
+  80%, 100% { transform: translateX(var(--scroll-amount, 50px)); }
+}
+
+@keyframes scroll-ltr {
+  0%, 20% { transform: translateX(0); }
+  80%, 100% { transform: translateX(calc(-1 * var(--scroll-amount, 50px))); }
+}
+
+.scrolling-title-rtl {
+  display: inline-block;
+  animation: scroll-rtl 12s linear infinite alternate;
+}
+
+.scrolling-title-ltr {
+  display: inline-block;
+  animation: scroll-ltr 12s linear infinite alternate;
+}
+
+/* Respect reduced-motion: no movement, content appears straight away */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
+  }
+  .scrolling-title-rtl,
+  .scrolling-title-ltr,
+  .animate-float,
+  .animate-pulse {
+    animation: none !important;
+  }
+  .card-hover:hover,
+  button:not(:disabled):active {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   PDF export (printable receipts/reports are inline-styled;
+   keep them free of app motion so captures are never half-faded)
+   ============================================================ */
 .pdf-export-container {
   position: relative;
   background: white;
   width: 100%;
   display: inline-block;
+}
+
+.pdf-export-container,
+.pdf-export-container * {
+  animation: none !important;
+  transition: none !important;
 }
 
 .pdf-export-container .watermark {
@@ -114,70 +390,9 @@ input[type=number] {
   appearance: textfield;
 }
 
-/* Scrolling Title Animations */
-@keyframes scroll-rtl {
-  0%, 20% { transform: translateX(0); }
-  80%, 100% { transform: translateX(var(--scroll-amount, 50px)); }
-}
-
-@keyframes scroll-ltr {
-  0%, 20% { transform: translateX(0); }
-  80%, 100% { transform: translateX(calc(-1 * var(--scroll-amount, 50px))); }
-}
-
-.scrolling-title-rtl {
-  display: inline-block;
-  animation: scroll-rtl 12s linear infinite alternate;
-}
-
-.scrolling-title-ltr {
-  display: inline-block;
-  animation: scroll-ltr 12s linear infinite alternate;
-}
-
-/* Skeleton Shimmer Effect */
-@keyframes shimmer {
-  0% { background-position: -1000px 0; }
-  100% { background-position: 1000px 0; }
-}
-
-.skeleton {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: 8px;
-}
-
-.dark .skeleton {
-  background: linear-gradient(90deg, 
-    rgba(30, 41, 59, 0.2) 25%, 
-    rgba(30, 41, 59, 0.5) 50%, 
-    rgba(30, 41, 59, 0.2) 75%
-  );
-  background-size: 1000px 100%;
-}
-
-/* Fade-in Animation */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.3s ease-out forwards;
-}
-
-/* Scale-in Animation */
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-.animate-scale-in {
-  animation: scaleIn 0.2s ease-out forwards;
-}
-
-/* تحسين زر إضافة عامل */
+/* ============================================================
+   Legacy helper classes (kept for any screen still using them)
+   ============================================================ */
 .add-worker-btn {
   background-color: rgba(255, 255, 255, 0.15);
   color: #ffffff;
@@ -189,104 +404,87 @@ input[type=number] {
   display: flex;
   align-items: center;
   gap: 8px;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .add-worker-btn:hover {
   background-color: #ffffff;
-  color: #6366f1;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  color: #0e0e0d;
 }
 
-/* شاشة الإضافة والتعديل المنبثقة */
 .modal-overlay {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background-color: rgba(14, 14, 13, 0.5);
   backdrop-filter: blur(8px);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1000;
   padding: 20px;
-  animation: fadeIn 0.15s ease-out;
+  animation: fadeIn 0.2s ease-out backwards;
 }
 
 .modal-content {
   background-color: white;
   width: 100%;
   max-width: 550px;
-  border-radius: 24px;
+  border-radius: 28px;
   padding: 30px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-  animation: scaleIn 0.2s ease-out;
+  box-shadow: 0 25px 50px -12px rgba(14, 14, 13, 0.3);
+  animation: scaleIn 0.3s var(--ease-out) backwards;
 }
 
 .dark .modal-content {
-  background-color: #1e293b;
+  background-color: #1a1a19;
   color: white;
-  border: 1px solid rgba(71, 85, 105, 0.3);
+  border: 1px solid rgba(63, 63, 59, 0.6);
 }
 
-.form-group {
-  margin-bottom: 20px;
-}
+.form-group { margin-bottom: 20px; }
 
 .form-group label {
   display: block;
   margin-bottom: 8px;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.875rem;
-  color: #4b5563;
+  color: #575752;
 }
 
-.dark .form-group label {
-  color: #cbd5e1;
-}
+.dark .form-group label { color: #cfcfca; }
 
 .form-group input {
   width: 100%;
   padding: 12px 16px;
-  border: 1.5px solid #e5e7eb;
+  border: 1.5px solid #e4e4e0;
   border-radius: 12px;
-  background: #f9fafb;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background: #f7f7f5;
 }
 
 .form-group input:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  border-color: #5b3ded;
+  box-shadow: 0 0 0 4px rgba(91, 61, 237, 0.12);
   outline: none;
 }
 
 .dark .form-group input {
-  background: #0f172a;
-  border-color: #334155;
+  background: #0e0e0d;
+  border-color: #3f3f3b;
   color: white;
 }
 
-.dark .form-group input:focus {
-  border-color: #818cf8;
-  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.1);
-}
-
-/* تصميم قسم الصلاحيات */
 .permissions-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
-  background-color: #f3f4f6;
+  background-color: #efefec;
   padding: 20px;
   border-radius: 16px;
   margin-top: 10px;
 }
 
-.dark .permissions-grid {
-  background-color: #0f172a;
-}
+.dark .permissions-grid { background-color: #0e0e0d; }
 
 .permission-item {
   display: flex;
@@ -300,48 +498,32 @@ input[type=number] {
 .permission-item input[type="checkbox"] {
   width: 18px;
   height: 18px;
-  accent-color: #10b981;
+  accent-color: #5b3ded;
 }
 
 .btn-cancel {
-  background-color: #f3f4f6;
-  color: #4b5563;
+  background-color: #efefec;
+  color: #575752;
   padding: 12px 24px;
   border-radius: 14px;
   font-weight: bold;
   flex: 1;
-  transition: all 0.2s ease;
 }
 
-.btn-cancel:hover {
-  background-color: #e5e7eb;
-}
-
-.dark .btn-cancel {
-  background-color: #334155;
-  color: #f3f4f6;
-}
-
-.dark .btn-cancel:hover {
-  background-color: #475569;
-}
+.btn-cancel:hover { background-color: #e4e4e0; }
+.dark .btn-cancel { background-color: #3f3f3b; color: #efefec; }
+.dark .btn-cancel:hover { background-color: #575752; }
 
 .btn-save {
-  background-color: #10b981;
+  background-color: #0e0e0d;
   color: white;
   padding: 12px 24px;
   border-radius: 14px;
   font-weight: bold;
   flex: 1;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-  transition: all 0.2s ease;
+  box-shadow: 0 8px 20px -8px rgba(14, 14, 13, 0.35);
 }
 
-.btn-save:hover {
-  transform: translateY(-1px);
-}
-
-/* زر تسجيل خروج صغير */
 .logout-btn-sm {
   display: flex;
   align-items: center;
@@ -354,9 +536,29 @@ input[type=number] {
   font-weight: 700;
   font-size: 11px;
   cursor: pointer;
-  transition: all 0.2s;
 }
 
-.logout-btn-sm:hover {
-  background: rgba(239, 68, 68, 0.15);
-}
+.logout-btn-sm:hover { background: rgba(239, 68, 68, 0.15); }
+
+/* Accent colour for native checkboxes/radios/range everywhere */
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: #5b3ded;
+}
+
+/* Safe-area padding for fixed bottom bars on phones with a home indicator */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+
+/* Flat top bar that sits on the page canvas and stays visible while scrolling */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: rgba(244, 244, 241, 0.88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.dark .topbar {
+  background-color: rgba(14, 14, 13, 0.88);
+}

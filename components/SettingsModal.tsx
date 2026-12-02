@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { tr } from '../utils/tr';
 import { useNavigate } from 'react-router-dom';
 import Modal from './Modal';
 import { useSettings } from '../contexts/SettingsContext';
@@ -103,11 +104,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
       } else {
         const status = await enablePush(user);
         setPushStatus(status);
-        setPushNote(status === 'enabled' ? 'تم التفعيل ✅ اختر أدناه أنواع الإشعارات التي تريدها.' : pushStatusMessage(status));
+        setPushNote(status === 'enabled' ? tr('تم التفعيل ✅ اختر أدناه أنواع الإشعارات التي تريدها.') : pushStatusMessage(status));
       }
     } catch (err) {
       console.error('Push toggle failed:', err);
-      setPushNote('تعذر تفعيل الإشعارات، حاول مرة أخرى.');
+      setPushNote(tr('تعذر تفعيل الإشعارات، حاول مرة أخرى.'));
     } finally {
       setPushBusy(false);
     }
@@ -154,7 +155,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
     try {
       // Firebase emails a secure reset link; nothing secret passes through the app.
       await requestPasswordReset(recoveryEmail);
-      setSuccess('إذا كان هذا البريد مسجلاً، ستصلك رسالة فيها رابط لتعيين كلمة مرور جديدة.');
+      setSuccess(tr('إذا كان هذا البريد مسجلاً، ستصلك رسالة فيها رابط لتعيين كلمة مرور جديدة.'));
     } catch (err) {
       setError(authErrorMessage(err));
     }
@@ -168,7 +169,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
       setView('changePassword_new');
       setError('');
     } else {
-      setError('رمز التحقق غير صحيح، حاول مرة أخرى.');
+      setError(tr('رمز التحقق غير صحيح، حاول مرة أخرى.'));
     }
   };
 
@@ -198,7 +199,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
     if (hasFirebaseSession()) {
       // Signed-in account: the password lives in Firebase Authentication.
       if (newPassword.length < MIN_PASSWORD_LENGTH) {
-        setError(`كلمة المرور يجب أن تكون ${MIN_PASSWORD_LENGTH} خانات على الأقل`);
+        setError(`${tr('كلمة المرور يجب أن تكون')} ${MIN_PASSWORD_LENGTH} ${tr('خانات على الأقل')}`);
         return;
       }
       try {
@@ -290,7 +291,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
     
     try {
       if (!hasFirebaseSession()) {
-        setError('خطأ: لم يتم العثور على هوية المستخدم');
+        setError(tr('خطأ: لم يتم العثور على هوية المستخدم'));
         return;
       }
       const { verificationSent } = await changeOwnEmail(emailToSave);
@@ -304,8 +305,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
       }
 
       const message = verificationSent
-        ? 'تم حفظ البريد ✅ أرسلنا رسالة تأكيد إلى البريد الجديد؛ بعد الضغط على الرابط يمكنك استخدامه لاستعادة كلمة المرور.'
-        : 'تم حفظ البريد الإلكتروني بنجاح ✅';
+        ? tr('تم حفظ البريد ✅ أرسلنا رسالة تأكيد إلى البريد الجديد؛ بعد الضغط على الرابط يمكنك استخدامه لاستعادة كلمة المرور.')
+        : tr('تم حفظ البريد الإلكتروني بنجاح ✅');
       setSuccess(message);
       alert(message);
       setTimeout(() => {
@@ -413,7 +414,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
       >
         <div className="space-y-4">
           <p className="text-slate-700 dark:text-slate-300 text-sm mb-4">
-            الرجاء إدخال الرقم السري لتفعيل زر الحذف للمستأجر المفسوخ.
+            {tr('الرجاء إدخال الرقم السري لتفعيل زر الحذف للمستأجر المفسوخ.')}
           </p>
           <input
             type="password"
@@ -423,7 +424,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               setDeleteTenantPasswordError('');
             }}
             placeholder={t('buildingPage.secretCode')}
-            className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-red-500"
             onKeyDown={async (e) => {
               if (e.key === 'Enter') {
                 if (await verifyPassword(dataPassword)) {
@@ -459,7 +460,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
       </Modal>
 
       <Modal isOpen={isOpen} onClose={handleClose} title={t('settings.title')}>
-      {success && <div className="bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300 p-3 rounded-md mb-4 text-center">{success}</div>}
+      {success && <div className="bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300 p-3 rounded-lg mb-4 text-center">{success}</div>}
 
       {/* Main View */}
       {view === 'main' && (
@@ -469,10 +470,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
             <div>
               <p className="text-sm font-bold text-slate-500 dark:text-slate-400 mb-2">{t('settings.theme.label')}</p>
               <div className="flex gap-2">
-                <button onClick={() => setTheme('light')} className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 text-sm font-bold transition-colors ${theme === 'light' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}>
+                <button onClick={() => setTheme('light')} className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 text-sm font-bold transition-colors ${theme === 'light' ? 'bg-slate-950 dark:bg-white dark:text-slate-950 text-white shadow-soft' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}>
                   <SunIcon />{t('settings.theme.light')}
                 </button>
-                <button onClick={() => setTheme('dark')} className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 text-sm font-bold transition-colors ${theme === 'dark' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}>
+                <button onClick={() => setTheme('dark')} className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 text-sm font-bold transition-colors ${theme === 'dark' ? 'bg-slate-950 dark:bg-white dark:text-slate-950 text-white shadow-soft' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}>
                   <MoonIcon />{t('settings.theme.dark')}
                 </button>
               </div>
@@ -480,14 +481,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
             <div>
               <p className="text-sm font-bold text-slate-500 dark:text-slate-400 mb-2">{t('settings.language.label')}</p>
               <div className="flex gap-2">
-                <button onClick={() => setLanguage('ar')} className={`flex-1 py-2 rounded-xl text-sm font-bold transition-colors ${language === 'ar' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}>{t('settings.language.ar')}</button>
-                <button onClick={() => setLanguage('en')} className={`flex-1 py-2 rounded-xl text-sm font-bold transition-colors ${language === 'en' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}>{t('settings.language.en')}</button>
+                <button onClick={() => setLanguage('ar')} className={`flex-1 py-2 rounded-xl text-sm font-bold transition-colors ${language === 'ar' ? 'bg-slate-950 dark:bg-white dark:text-slate-950 text-white shadow-soft' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}>{t('settings.language.ar')}</button>
+                <button onClick={() => setLanguage('en')} className={`flex-1 py-2 rounded-xl text-sm font-bold transition-colors ${language === 'en' ? 'bg-slate-950 dark:bg-white dark:text-slate-950 text-white shadow-soft' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}>{t('settings.language.en')}</button>
               </div>
             </div>
           </div>
 
           {isInstallable && (
-            <button onClick={handleInstallClick} className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold py-3.5 rounded-2xl text-base flex items-center justify-center gap-2 active:scale-95 transition-all shadow-md">
+            <button onClick={handleInstallClick} className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold py-3.5 rounded-2xl text-base flex items-center justify-center gap-2 active:scale-95 transition-all shadow-soft">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" /></svg>
               {t('settings.installApp')}
             </button>
@@ -499,8 +500,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
                 <div className="flex items-center gap-2">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-amber-500 flex-shrink-0"><path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
                   <div>
-                    <span className="block text-sm font-bold text-amber-800 dark:text-amber-300">إشعارات الدفعات والعقود</span>
-                    <span className="block text-[11px] text-amber-700/80 dark:text-amber-400/80">كل صباح الساعة 9 على هذا الجهاز</span>
+                    <span className="block text-sm font-bold text-amber-800 dark:text-amber-300">{tr('إشعارات الدفعات والعقود')}</span>
+                    <span className="block text-[11px] text-amber-700/80 dark:text-amber-400/80">{tr('كل صباح الساعة 9 على هذا الجهاز')}</span>
                   </div>
                 </div>
                 <label className={`relative flex-shrink-0 select-none ${pushBusy ? 'cursor-wait opacity-60' : 'cursor-pointer'}`}>
@@ -512,10 +513,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               {pushStatus === 'enabled' && (
                 <div className="grid grid-cols-2 gap-1.5 pt-1">
                   {([
-                    ['overdue', 'الدفعات المتأخرة'],
-                    ['today', 'المستحقة اليوم'],
-                    ['upcoming', 'القادمة خلال 3 أيام'],
-                    ['contracts', 'العقود قريبة الانتهاء'],
+                    ['overdue', tr('الدفعات المتأخرة')],
+                    ['today', tr('المستحقة اليوم')],
+                    ['upcoming', tr('القادمة خلال 3 أيام')],
+                    ['contracts', tr('العقود قريبة الانتهاء')],
                   ] as [keyof PushPrefs, string][]).map(([key, label]) => (
                     <label key={key} className="flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 bg-white/60 dark:bg-slate-800/50 rounded-lg px-2 py-1.5 cursor-pointer">
                       <input type="checkbox" checked={pushPrefs[key]} onChange={() => togglePref(key)} className="accent-amber-500 w-4 h-4" />
@@ -534,7 +535,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
             <div className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/10 rounded-xl border border-red-100 dark:border-red-900/30">
               <div className="flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-red-500 flex-shrink-0"><path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
-                <span className="text-sm font-bold text-red-700 dark:text-red-400">إظهار زر حذف المستأجر المفسوخ</span>
+                <span className="text-sm font-bold text-red-700 dark:text-red-400">{tr('إظهار زر حذف المستأجر المفسوخ')}</span>
               </div>
               <label className="relative cursor-pointer flex-shrink-0 select-none">
                 <input
@@ -575,9 +576,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" /></svg>
                   </div>
                   <div>
-                    <p className="text-base font-bold text-slate-700 dark:text-slate-200">البريد الإلكتروني</p>
+                    <p className="text-base font-bold text-slate-700 dark:text-slate-200">{tr('البريد الإلكتروني')}</p>
                     <span className={`text-[10px] font-black px-2 py-0.5 rounded-full mt-1 inline-block ${user?.email ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'}`}>
-                      {user?.email ? 'مفعّل ✅' : 'غير محدد'}
+                      {user?.email ? tr('مفعّل ✅') : tr('غير محدد')}
                     </span>
                   </div>
                 </div>
@@ -592,7 +593,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
                   <div className="bg-indigo-100 dark:bg-indigo-800 p-2 rounded-xl text-indigo-600 dark:text-indigo-400">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
                   </div>
-                  <span className="text-base font-bold text-indigo-700 dark:text-indigo-300">إدارة حسابات العمال</span>
+                  <span className="text-base font-bold text-indigo-700 dark:text-indigo-300">{tr('إدارة حسابات العمال')}</span>
                 </div>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-indigo-400 rtl:rotate-180"><path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
               </div>
@@ -621,7 +622,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
           <h3 className="text-lg font-medium text-center mb-6">{t('settings.data.title')}</h3>
 
           <div className="space-y-4">
-            <button onClick={handleExportData} className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2">
+            <button onClick={handleExportData} className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-200 text-white py-4 rounded-xl shadow-soft transition-colors flex items-center justify-center gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
               </svg>
@@ -657,20 +658,20 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               </svg>
             </div>
           </div>
-          <h3 className="text-xl font-black text-slate-800 dark:text-slate-100 mb-2">إدارة العمال</h3>
-          <p className="text-slate-500 dark:text-slate-400 mb-6 text-sm">أدخل كلمة مرور المالك للمتابعة</p>
+          <h3 className="text-xl font-black text-slate-800 dark:text-slate-100 mb-2">{tr('إدارة العمال')}</h3>
+          <p className="text-slate-500 dark:text-slate-400 mb-6 text-sm">{tr('أدخل كلمة مرور المالك للمتابعة')}</p>
           <form onSubmit={handleWorkerAuth} className="space-y-4">
             <input 
               type="password" 
-              placeholder="كلمة المرور" 
+              placeholder={tr('كلمة المرور')} 
               value={currentPassword} 
               onChange={e => setCurrentPassword(e.target.value)} 
               required 
               className="w-full p-4 border-2 border-slate-100 dark:border-slate-700 rounded-2xl bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-center font-bold text-lg" 
             />
             {error && <p className="text-red-500 text-sm font-bold">{error}</p>}
-            <button type="submit" className="w-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-indigo-500/30 hover:shadow-indigo-600/40 transition-all active:scale-95 flex items-center justify-center gap-2">
-              <span>دخول</span>
+            <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-4 rounded-2xl font-bold shadow-lg hover: transition-all active:scale-95 flex items-center justify-center gap-2">
+              <span>{tr('دخول')}</span>
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
               </svg>
@@ -690,12 +691,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               </svg>
             </div>
           </div>
-          <h3 className="text-xl font-black text-slate-800 dark:text-slate-100 mb-2">تغيير البريد الإلكتروني</h3>
-          <p className="text-slate-500 dark:text-slate-400 mb-6 text-sm">يجب إدخال كلمة المرور لتغيير البريد</p>
+          <h3 className="text-xl font-black text-slate-800 dark:text-slate-100 mb-2">{tr('تغيير البريد الإلكتروني')}</h3>
+          <p className="text-slate-500 dark:text-slate-400 mb-6 text-sm">{tr('يجب إدخال كلمة المرور لتغيير البريد')}</p>
           <form onSubmit={handleEmailAuth} className="space-y-4">
             <input 
               type="password" 
-              placeholder="كلمة المرور الحالية" 
+              placeholder={tr('كلمة المرور الحالية')} 
               value={currentPassword} 
               onChange={e => setCurrentPassword(e.target.value)} 
               required 
@@ -703,7 +704,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
             />
             {error && <p className="text-red-500 text-sm font-bold">{error}</p>}
             <button type="submit" className="w-full bg-red-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-red-500/30 hover:bg-red-700 transition-all flex items-center justify-center gap-2">
-              التالي
+              {tr('التالي')}
             </button>
           </form>
         </div>
@@ -720,8 +721,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               </svg>
             </div>
           </div>
-          <h3 className="text-xl font-black text-slate-800 dark:text-slate-100 mb-2">البريد الجديد</h3>
-          <p className="text-slate-500 dark:text-slate-400 mb-6 text-sm">أدخل عنوان البريد الإلكتروني الجديد</p>
+          <h3 className="text-xl font-black text-slate-800 dark:text-slate-100 mb-2">{tr('البريد الجديد')}</h3>
+          <p className="text-slate-500 dark:text-slate-400 mb-6 text-sm">{tr('أدخل عنوان البريد الإلكتروني الجديد')}</p>
           <form onSubmit={handleNewEmailSave} className="space-y-4">
             <input 
               type="email" 
@@ -731,8 +732,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               required 
               className="w-full p-4 border-2 border-slate-100 dark:border-slate-700 rounded-2xl bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-center font-bold text-lg" 
             />
-            <button type="submit" className="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-indigo-500/30 hover:bg-indigo-700 transition-all flex items-center justify-center gap-2">
-              حفظ البريد الجديد
+            <button type="submit" className="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold shadow-lg hover:bg-indigo-700 transition-all flex items-center justify-center gap-2">
+              {tr('حفظ البريد الجديد')}
             </button>
           </form>
         </div>
@@ -762,7 +763,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
             />
             {error && <p className="text-red-500 text-sm font-bold">{error}</p>}
             <button type="button" onClick={() => { setView('forgotPassword_email'); setError(''); }} className="text-sm text-blue-600 font-bold hover:underline mb-2 block">{t('settings.passwordFlow.forgotLink')}</button>
-            <button type="submit" className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-blue-500/30 hover:shadow-blue-600/40 transition-all active:scale-95 flex items-center justify-center gap-2">
+            <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-4 rounded-2xl font-bold shadow-lg hover: transition-all active:scale-95 flex items-center justify-center gap-2">
               <span>{t('settings.buttons.next')}</span>
             </button>
           </form>
@@ -780,13 +781,13 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               </svg>
             </div>
           </div>
-          <h2 className="text-2xl font-black text-slate-800 dark:text-white mb-2">نسيت كلمة المرور؟</h2>
-          <p className="text-slate-500 dark:text-slate-400 mb-8 font-medium">أدخل البريد الإلكتروني المسجل وسنرسل لك رابطاً لتعيين كلمة مرور جديدة</p>
+          <h2 className="text-2xl font-black text-slate-800 dark:text-white mb-2">{tr('نسيت كلمة المرور؟')}</h2>
+          <p className="text-slate-500 dark:text-slate-400 mb-8 font-medium">{tr('أدخل البريد الإلكتروني المسجل وسنرسل لك رابطاً لتعيين كلمة مرور جديدة')}</p>
           
           <form onSubmit={handleStartRecovery} className="space-y-5">
             <input 
               type="email" 
-              placeholder="البريد الإلكتروني" 
+              placeholder={tr('البريد الإلكتروني')} 
               value={recoveryEmail} 
               onChange={e => setRecoveryEmail(e.target.value)} 
               required 
@@ -794,8 +795,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
             />
             {error && <p className="text-red-500 text-sm font-bold">{error}</p>}
             {success && <p className="text-emerald-600 dark:text-emerald-400 text-sm font-bold leading-relaxed">{success}</p>}
-            <button type="submit" disabled={isLoading} className={`w-full bg-blue-600 text-white py-4 rounded-xl font-bold shadow-lg ${isLoading ? 'opacity-50' : ''}`}>
-              {isLoading ? 'جاري الإرسال...' : 'إرسال رابط استعادة كلمة المرور'}
+            <button type="submit" disabled={isLoading} className={`w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-4 rounded-xl font-bold shadow-lg ${isLoading ? 'opacity-50' : ''}`}>
+              {isLoading ? tr('جاري الإرسال...') : tr('إرسال رابط استعادة كلمة المرور')}
             </button>
           </form>
         </div>
@@ -810,8 +811,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-12 h-12"><path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" /></svg>
             </div>
           </div>
-          <h2 className="text-2xl font-black text-slate-800 dark:text-white mb-2">أدخل رمز التحقق</h2>
-          <p className="text-slate-500 dark:text-slate-400 mb-8 font-medium">تم إرسال الرمز إلى {recoveryEmail}</p>
+          <h2 className="text-2xl font-black text-slate-800 dark:text-white mb-2">{tr('أدخل رمز التحقق')}</h2>
+          <p className="text-slate-500 dark:text-slate-400 mb-8 font-medium">{tr('تم إرسال الرمز إلى')} {recoveryEmail}</p>
           
           <form onSubmit={handleVerifyCode} className="space-y-8">
             <div className="flex justify-between gap-2" dir="ltr">
@@ -828,7 +829,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               ))}
             </div>
             {error && <p className="text-red-500 text-sm font-bold">{error}</p>}
-            <button type="submit" className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">تأكيد الرمز</button>
+            <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-4 rounded-xl font-bold">{tr('تأكيد الرمز')}</button>
           </form>
         </div>
       )}
@@ -876,7 +877,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
             
             <button 
               type="submit" 
-              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-blue-500/30 hover:shadow-blue-600/40 transition-all active:scale-95 flex items-center justify-center gap-2"
+              className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-4 rounded-2xl font-bold shadow-lg hover: transition-all active:scale-95 flex items-center justify-center gap-2"
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -896,10 +897,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
           <h3 className="text-lg font-medium text-center mb-4">{t('settings.contractInfo.authTitle')}</h3>
           <p className="text-center text-sm text-slate-500 dark:text-slate-400 mb-4">{t('settings.passwordFlow.authMessage')}</p>
           <form onSubmit={handleContractAuth} className="space-y-4">
-            <input type="password" placeholder={t('settings.passwordFlow.currentPassword')} value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required className="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-md bg-slate-50 dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input type="password" placeholder={t('settings.passwordFlow.currentPassword')} value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 focus:outline-none focus:ring-4 focus:ring-blue-500/15" />
             {error && <p className="text-red-500 text-sm">{error}</p>}
             <button type="button" onClick={() => { setView('forgotPassword_email'); setError(''); }} className="text-sm text-blue-600 hover:underline">{t('settings.passwordFlow.forgotLink')}</button>
-            <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded-md">{t('settings.buttons.next')}</button>
+            <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-2 rounded-lg">{t('settings.buttons.next')}</button>
           </form>
         </div>
       )}
@@ -911,10 +912,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
           <h3 className="text-lg font-medium text-center mb-4">{t('settings.passwordFlow.authTitle')}</h3>
           <p className="text-center text-sm text-slate-500 dark:text-slate-400 mb-4">{t('settings.landlordFlow.authMessage')}</p>
           <form onSubmit={handleLandlordAuth} className="space-y-4">
-            <input type="password" placeholder={t('settings.passwordFlow.currentPassword')} value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required className="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-md bg-slate-50 dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input type="password" placeholder={t('settings.passwordFlow.currentPassword')} value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 focus:outline-none focus:ring-4 focus:ring-blue-500/15" />
             {error && <p className="text-red-500 text-sm">{error}</p>}
             <button type="button" onClick={() => { setView('forgotPassword_email'); setError(''); }} className="text-sm text-blue-600 hover:underline">{t('settings.passwordFlow.forgotLink')}</button>
-            <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded-md">{t('settings.buttons.next')}</button>
+            <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-2 rounded-lg">{t('settings.buttons.next')}</button>
           </form>
         </div>
       )}
@@ -925,8 +926,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
           {renderBackButton('main')}
           <h3 className="text-lg font-medium text-center mb-4">{t('settings.landlordFlow.changeTitle')}</h3>
           <form onSubmit={handleNewLandlordNameSave} className="space-y-4">
-            <input type="text" placeholder={t('settings.landlordFlow.newName')} value={newLandlordName} onChange={e => setNewLandlordName(e.target.value)} required className="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-md bg-slate-50 dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded-md">{t('settings.buttons.save')}</button>
+            <input type="text" placeholder={t('settings.landlordFlow.newName')} value={newLandlordName} onChange={e => setNewLandlordName(e.target.value)} required className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 focus:outline-none focus:ring-4 focus:ring-blue-500/15" />
+            <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-2 rounded-lg">{t('settings.buttons.save')}</button>
           </form>
         </div>
       )}

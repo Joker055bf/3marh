@@ -75,77 +75,70 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
     const to = parseDate(toDate);
     const isInvalidRange = !!from && !!to && from.getTime() > to.getTime();
 
-    return (
-        <div className="bg-slate-50 dark:bg-slate-700/40 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-            {/* Date Inputs Row */}
-            <div className="flex items-center gap-2 justify-between">
-                <div className="flex items-center gap-1 flex-1">
-                    <span className="text-slate-500 dark:text-slate-400 text-xs font-bold whitespace-nowrap">{t('dateFilter.from')}</span>
-                    <div
-                        onClick={() => openDatePicker('from')}
-                        className="bg-white dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-600 px-2 py-1 flex items-center gap-1 w-full cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition-colors"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.6} stroke="currentColor" className="w-3.5 h-3.5 text-slate-400 flex-shrink-0">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-                        </svg>
-                        <span className={`w-full text-xs text-center font-medium ${fromDate ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'} h-6 flex items-center justify-center`} style={{ fontFamily: 'Inter, sans-serif' }}>
-                            {fromDate ? formatDateForDisplayPadded(fromDate, '', '/') : t('dateFilter.startDate')}
-                        </span>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-1 flex-1">
-                    <span className="text-slate-500 dark:text-slate-400 text-xs font-bold whitespace-nowrap">{t('dateFilter.to')}</span>
-                    <div
-                        onClick={() => openDatePicker('to')}
-                        className={`bg-white dark:bg-slate-800 rounded-lg border px-2 py-1 flex items-center gap-1 w-full cursor-pointer transition-colors ${isInvalidRange ? 'border-red-400 dark:border-red-600' : 'border-slate-300 dark:border-slate-600 hover:border-blue-400 dark:hover:border-blue-500'}`}
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.6} stroke="currentColor" className="w-3.5 h-3.5 text-slate-400 flex-shrink-0">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-                        </svg>
-                        <span className={`w-full text-xs text-center font-medium ${toDate ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'} h-6 flex items-center justify-center`} style={{ fontFamily: 'Inter, sans-serif' }}>
-                            {toDate ? formatDateForDisplayPadded(toDate, '', '/') : t('dateFilter.endDate')}
-                        </span>
-                    </div>
-                </div>
-
-                {onClear && (fromDate || toDate) && (
-                    <button
-                        onClick={() => {
-                            setActiveQuick(null);
-                            onClear?.();
-                        }}
-                        className="text-red-500 hover:text-red-700 p-1.5 transition-colors bg-red-50 dark:bg-red-900/30 rounded-lg flex-shrink-0"
-                        title={t('dateFilter.clear')}
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                )}
-
+    const dateField = (which: 'from' | 'to') => {
+        const value = which === 'from' ? fromDate : toDate;
+        const invalid = which === 'to' && isInvalidRange;
+        return (
+            <div className="flex-1 min-w-0">
+                <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 px-1">{t(which === 'from' ? 'dateFilter.from' : 'dateFilter.to')}</span>
+                <button
+                    type="button"
+                    onClick={() => openDatePicker(which)}
+                    className={`w-full h-11 rounded-2xl border bg-slate-50 dark:bg-slate-950/60 px-3 flex items-center gap-2 text-sm font-bold transition-colors hover:border-slate-400 dark:hover:border-slate-600 ${invalid ? 'border-red-400 dark:border-red-600' : 'border-slate-200 dark:border-slate-800'}`}
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4 text-slate-400 flex-shrink-0" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                    </svg>
+                    <span className={`flex-1 text-start truncate ${value ? 'text-slate-900 dark:text-white' : 'text-slate-400 font-medium'}`} style={{ fontFamily: value ? 'Inter, sans-serif' : undefined }}>
+                        {value ? formatDateForDisplayPadded(value, '', '/') : t(which === 'from' ? 'dateFilter.startDate' : 'dateFilter.endDate')}
+                    </span>
+                </button>
             </div>
+        );
+    };
 
-            {isInvalidRange && (
-                <p className="text-[10px] font-bold text-red-500 dark:text-red-400 mt-2 text-center">{t('dateFilter.invalidRange')}</p>
-            )}
-
-            {/* Quick Filters Row */}
-            <div className="flex justify-between gap-2 overflow-x-auto pb-0.5 no-scrollbar mt-3">
+    return (
+        <div className="space-y-3">
+            {/* Quick ranges */}
+            <div className="segmented w-full grid grid-cols-4">
                 {(['day', 'week', 'month', 'year'] as const).map(type => (
                     <button
                         key={type}
+                        type="button"
                         onClick={() => handleQuickFilter(type)}
-                        className={`flex-1 text-xs py-2 px-3 rounded-lg transition-all duration-200 font-bold whitespace-nowrap active:scale-95 ${
-                            activeQuick === type
-                                ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
-                                : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 hover:border-blue-400 text-slate-600 dark:text-slate-300'
-                        }`}
+                        aria-pressed={activeQuick === type}
+                        className="text-center transition-all duration-200"
                     >
                         {t(`dateFilter.${type}`)}
                     </button>
                 ))}
             </div>
+
+            {/* Custom range */}
+            <div className="flex items-end gap-2">
+                {dateField('from')}
+                {dateField('to')}
+                {onClear && (fromDate || toDate) && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setActiveQuick(null);
+                            onClear?.();
+                        }}
+                        className="flex-none h-11 w-11 rounded-2xl flex items-center justify-center text-red-600 bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:text-red-300"
+                        title={t('dateFilter.clear')}
+                        aria-label={t('dateFilter.clear')}
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                )}
+            </div>
+
+            {isInvalidRange && (
+                <p className="text-[11px] font-bold text-red-500 dark:text-red-400 text-center">{t('dateFilter.invalidRange')}</p>
+            )}
 
             <DatePickerModal
                 isOpen={showDatePicker}

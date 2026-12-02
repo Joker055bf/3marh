@@ -44,7 +44,7 @@ const SetupModal: React.FC<SetupModalProps> = ({ isOpen, onComplete }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-75 z-50 flex justify-center items-center">
+    <div className="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-[6px] z-50 flex justify-center items-center p-4">
       <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl p-6 w-full max-w-md m-4">
         {step === 1 && (
           <form onSubmit={handleLandlordSubmit}>
@@ -61,11 +61,11 @@ const SetupModal: React.FC<SetupModalProps> = ({ isOpen, onComplete }) => {
                   value={landlordName}
                   onChange={(e) => setLandlordNameState(e.target.value)}
                   required
-                  className="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-md bg-slate-50 dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
                 />
               </div>
               {error && <p className="text-red-500 text-sm text-center">{error}</p>}
-              <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition-colors">
+              <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors">
                 {t('setupModal.nextButton')}
               </button>
             </div>
@@ -85,7 +85,7 @@ const SetupModal: React.FC<SetupModalProps> = ({ isOpen, onComplete }) => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-md bg-slate-50 dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
                 />
               </div>
               <div>
@@ -98,11 +98,11 @@ const SetupModal: React.FC<SetupModalProps> = ({ isOpen, onComplete }) => {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
-                  className="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-md bg-slate-50 dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
                 />
               </div>
               {error && <p className="text-red-500 text-sm text-center">{error}</p>}
-              <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition-colors">
+              <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors">
                 {t('setupModal.finishButton')}
               </button>
             </div>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -10,17 +10,43 @@ import ExpensesPage from './pages/ExpensesPage';
 import NotesPage from './pages/NotesPage';
 import PaymentsPage from './pages/PaymentsPage';
 import LoginPage from './pages/LoginPage';
+import IntroPage from './pages/IntroPage';
 import WorkerManagementPage from './pages/WorkerManagementPage';
 import EventsPage from './pages/EventsPage';
 import ContactPage from './pages/ContactPage';
 
+const INTRO_SEEN_KEY = 'rentals_intro_seen';
+
 const AppRoutes: React.FC = () => {
   const { user } = useAuth();
   const isNative = Capacitor.isNativePlatform();
+  // Visitors who have never signed in on this device see the intro page first.
+  const [showIntro, setShowIntro] = useState(() => localStorage.getItem(INTRO_SEEN_KEY) !== '1');
+  const [loginMode, setLoginMode] = useState<'login' | 'register'>('login');
+
+  // Anyone who has signed in on this device has seen the app; skip the intro after logout.
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem(INTRO_SEEN_KEY, '1');
+      setShowIntro(false);
+    }
+  }, [user]);
 
   // Only require login on Web
   if (!isNative && !user) {
-    return <LoginPage />;
+    if (showIntro) {
+      return (
+        <IntroPage
+          onStart={(mode) => {
+            localStorage.setItem(INTRO_SEEN_KEY, '1');
+            setLoginMode(mode);
+            setShowIntro(false);
+            window.scrollTo(0, 0);
+          }}
+        />
+      );
+    }
+    return <LoginPage key={loginMode} initialMode={loginMode} onShowIntro={() => setShowIntro(true)} />;
   }
 
   return (

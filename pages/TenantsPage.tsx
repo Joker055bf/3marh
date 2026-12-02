@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Icon } from '../components/ui';
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Header from '../components/Header';
@@ -346,7 +347,7 @@ const TenantsPage: React.FC = () => {
       <Header title={`${t('tenantsPage.title')} - ${decodedBuildingName}`} showBackButton backTo={`/${buildingName}`} />
 
       <div className="flex flex-col items-center gap-4 mb-6">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white">
+        <h1 className="font-display text-2xl font-semibold text-slate-900 dark:text-white">
           {t('tenantsPage.contractsLabel')}
         </h1>
         <div className="flex flex-row gap-1 w-full overflow-x-auto no-scrollbar pb-1 justify-center flex-wrap">
@@ -356,7 +357,7 @@ const TenantsPage: React.FC = () => {
               onClick={() => setFilter(filterType)}
               className={`whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-bold transition-all duration-300 shadow-sm border flex-shrink-0
                 ${filter === filterType
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-md scale-105'
+                  ? 'bg-slate-900 text-white border-slate-900 dark:bg-blue-500 dark:border-blue-500 dark:text-slate-950 shadow-soft'
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-slate-50 dark:hover:bg-slate-700'
                 }`}
             >
@@ -366,7 +367,7 @@ const TenantsPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger">
         {filteredTenants.length > 0 ? filteredTenants.map(tenant => {
           const isContractActive = tenant.startDate && tenant.duration > 0 && !tenant.terminationDate;
           const effectiveEndDate = tenant.terminationDate || calculateEndDate(tenant.startDate, Number(tenant.duration), tenant.durationUnit);
@@ -375,7 +376,7 @@ const TenantsPage: React.FC = () => {
           return (
             <div
               key={tenant.flatNo}
-              className={`bg-white dark:bg-slate-800 p-6 rounded-lg shadow-md flex flex-col transition-all duration-200 cursor-pointer select-none ${isExpanded ? 'ring-2 ring-blue-500' : ''}`}
+              className={`bg-white dark:bg-slate-900/80 p-6 rounded-3xl shadow-soft border border-slate-200/70 dark:border-slate-700/60 flex flex-col transition-all duration-200 cursor-pointer select-none ${isExpanded ? 'ring-2 ring-blue-500' : ''}`}
               onDoubleClick={() => toggleTenantExpansion(tenant.flatNo)}
             >
               <div className="flex-grow">
@@ -425,38 +426,38 @@ const TenantsPage: React.FC = () => {
                   <div className="border-t border-slate-200 dark:border-slate-700 my-4"></div>
                   <div className="flex justify-end gap-2 flex-wrap">
                     {can('canViewPayments') && (
-                      <button onClick={(e) => { e.stopPropagation(); navigate(`/${buildingName}/tenants/${tenant.flatNo}/payments`); }} className="bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300 px-3 py-1 rounded-md text-sm hover:bg-green-200 dark:hover:bg-green-900/80">
+                      <button onClick={(e) => { e.stopPropagation(); navigate(`/${buildingName}/tenants/${tenant.flatNo}/payments`); }} className="bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300 px-3 py-1 rounded-lg text-sm hover:bg-green-200 dark:hover:bg-green-900/80">
                         {t('tenantsPage.payments')}
                       </button>
                     )}
                     {!tenant.terminationDate && canRenewContracts && (
-                      <button onClick={(e) => { e.stopPropagation(); handleRenew(tenant); }} className="bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300 px-3 py-1 rounded-md text-sm hover:bg-blue-200 dark:hover:bg-blue-900/80">
+                      <button onClick={(e) => { e.stopPropagation(); handleRenew(tenant); }} className="bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300 px-3 py-1 rounded-lg text-sm hover:bg-blue-200 dark:hover:bg-blue-900/80">
                         {t('tenantsPage.renew')}
                       </button>
                     )}
                     {
                       (filter === 'active' || filter === 'inactive') && canEditTenants && (
-                        <button onClick={(e) => { e.stopPropagation(); navigate(`/${buildingName}/tenants/edit/${tenant.flatNo}`); }} className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300 px-3 py-1 rounded-md text-sm hover:bg-yellow-200 dark:hover:bg-yellow-900/80">
+                        <button onClick={(e) => { e.stopPropagation(); navigate(`/${buildingName}/tenants/edit/${tenant.flatNo}`); }} className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300 px-3 py-1 rounded-lg text-sm hover:bg-yellow-200 dark:hover:bg-yellow-900/80">
                           {t('tenantsPage.edit')}
                         </button>
                       )
                     }
                     {
                       isContractActive && isOwner && (
-                        <button onClick={(e) => { e.stopPropagation(); promptTerminateContract(tenant); }} className="bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300 px-3 py-1 rounded-md text-sm hover:bg-red-200 dark:hover:bg-red-900/80">
+                        <button onClick={(e) => { e.stopPropagation(); promptTerminateContract(tenant); }} className="bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300 px-3 py-1 rounded-lg text-sm hover:bg-red-200 dark:hover:bg-red-900/80">
                           {t('tenantsPage.terminateContract')}
                         </button>
                       )
                     }
                     {
                       tenant.terminationDate && isOwner && showDeleteTerminatedTenant && (
-                        <button onClick={(e) => { e.stopPropagation(); handleDeleteTenant(tenant); }} className="bg-red-600 text-white border border-red-700 dark:bg-red-700 dark:border-red-800 dark:text-white px-3 py-1 rounded-md text-sm hover:bg-red-700 dark:hover:bg-red-600 shadow-sm shadow-red-500/20">
+                        <button onClick={(e) => { e.stopPropagation(); handleDeleteTenant(tenant); }} className="bg-red-600 text-white border border-red-700 dark:bg-red-700 dark:border-red-800 dark:text-white px-3 py-1 rounded-lg text-sm hover:bg-red-700 dark:hover:bg-red-600 shadow-sm shadow-red-500/20">
                           {t('tenantsPage.permanentDelete')}
                         </button>
                       )
                     }
                     {canViewHistory && (
-                      <button onClick={(e) => { e.stopPropagation(); setHistoryTenant(tenant); setIsHistoryModalOpen(true); }} className="bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300 px-3 py-1 rounded-md text-sm hover:bg-purple-200 dark:hover:bg-purple-900/80">
+                      <button onClick={(e) => { e.stopPropagation(); setHistoryTenant(tenant); setIsHistoryModalOpen(true); }} className="bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300 px-3 py-1 rounded-lg text-sm hover:bg-purple-200 dark:hover:bg-purple-900/80">
                       {t('tenantsPage.previousContracts')}
                     </button>
                     )}
@@ -466,7 +467,7 @@ const TenantsPage: React.FC = () => {
             </div>
           )
         }) : (
-          <div className="col-span-1 md:col-span-2 lg:grid-cols-3 text-center p-6 bg-white dark:bg-slate-800 rounded-lg shadow-md">
+          <div className="col-span-1 md:col-span-2 lg:grid-cols-3 text-center p-6 bg-white dark:bg-slate-800 rounded-lg shadow-soft">
             <p className="text-slate-500 dark:text-slate-400">{getNoTenantsMessage()}</p>
           </div>
         )}
@@ -507,7 +508,7 @@ const TenantsPage: React.FC = () => {
       >
         <div className="space-y-4" dir="rtl">
           <div className="flex items-center gap-3 bg-amber-50 dark:bg-amber-950/20 p-4 rounded-2xl border border-amber-200/50 dark:border-amber-900/30">
-            <span className="text-3xl">⚠️</span>
+            <span className="flex-none flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300"><Icon name="warning" className="w-6 h-6" /></span>
             <div>
               <h4 className="font-bold text-amber-800 dark:text-amber-400 text-sm">المستأجر لديه مبالغ متأخرة!</h4>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
@@ -521,13 +522,13 @@ const TenantsPage: React.FC = () => {
           <div className="flex gap-2 pt-2">
             <button
               onClick={handleContinueTermination}
-              className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl shadow-md transition-colors text-xs"
+              className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl shadow-soft transition-colors text-xs"
             >
               متابعة
             </button>
             <button
               onClick={handleGoToPayments}
-              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-md transition-colors text-xs"
+              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-soft transition-colors text-xs"
             >
               دفع
             </button>
@@ -551,7 +552,7 @@ const TenantsPage: React.FC = () => {
             {t('tenantsPage.terminateModalMessage').replace('{tenantName}', tenantToTerminate?.name || '')}
           </p>
           <div>
-            <label htmlFor="terminationDate" className="block mb-1 text-slate-700 dark:text-slate-300">
+            <label htmlFor="terminationDate" className="field-label">
               {t('tenantsPage.terminationDateLabel')}
             </label>
             <div className="relative" style={{ direction: 'ltr' }}>
@@ -562,7 +563,7 @@ const TenantsPage: React.FC = () => {
               </div>
               <div
                 onClick={() => setShowDatePicker(true)}
-                className="w-full p-2 text-left ps-10 border border-slate-300 dark:border-slate-600 rounded-md bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 cursor-pointer"
+                className="w-full px-3.5 py-2.5 text-left ps-10 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 cursor-pointer"
                 style={{ fontFamily: 'Inter, sans-serif' }}
               >
                 {formatDateForDisplayPadded(terminationDate, '', '/')}
@@ -570,8 +571,8 @@ const TenantsPage: React.FC = () => {
             </div>
           </div>
           <div className="flex justify-end gap-4">
-            <button type="button" onClick={() => setIsTerminateModalOpen(false)} className="bg-slate-300 dark:bg-slate-600 text-slate-800 dark:text-slate-200 px-4 py-2 rounded-md">{t('addBuildingModal.cancel')}</button>
-            <button type="button" onClick={handleConfirmTermination} className="bg-red-600 text-white px-4 py-2 rounded-md">{t('tenantsPage.terminateContract')}</button>
+            <button type="button" onClick={() => setIsTerminateModalOpen(false)} className="btn-soft px-5 py-2.5 rounded-xl">{t('addBuildingModal.cancel')}</button>
+            <button type="button" onClick={handleConfirmTermination} className="btn px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white shadow-sm">{t('tenantsPage.terminateContract')}</button>
           </div>
         </div>
       </Modal>
@@ -601,7 +602,7 @@ const TenantsPage: React.FC = () => {
                 setDeletePassword(e.target.value);
                 setDeleteError('');
               }}
-              className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+              className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-4 focus:ring-red-500 text-sm"
               onKeyDown={(e) => {
                 if (e.key === 'Enter') confirmDeleteTenant();
               }}
@@ -621,7 +622,7 @@ const TenantsPage: React.FC = () => {
             </button>
             <button
               onClick={confirmDeleteTenant}
-              className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl font-bold transition-colors shadow-md shadow-red-500/10 text-sm"
+              className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl font-bold transition-colors shadow-soft shadow-red-500/10 text-sm"
             >
               حذف نهائي
             </button>
@@ -708,7 +709,7 @@ const TenantsPage: React.FC = () => {
               type="button"
               onClick={handleShareAll}
               disabled={isSharingAll}
-              className={`bg-blue-600 text-white px-6 py-2 rounded-full shadow-lg hover:bg-blue-700 transition-colors flex items-center gap-2 ${isSharingAll ? 'opacity-70 cursor-wait' : ''}`}
+              className={`bg-slate-950 dark:bg-white dark:text-slate-950 text-white px-6 py-2 rounded-full shadow-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors flex items-center gap-2 ${isSharingAll ? 'opacity-70 cursor-wait' : ''}`}
             >
               {isSharingAll ? (
                 <>

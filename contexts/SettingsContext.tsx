@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
+import { setTrLanguage } from '../utils/tr';
 
 type Theme = 'light' | 'dark';
 type Language = 'ar' | 'en';
@@ -19,6 +20,9 @@ const SettingsContext = createContext<SettingsContextProps | undefined>(undefine
 export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => (localStorage.getItem('rentals_theme') as Theme) || 'light');
   const [language, setLanguageState] = useState<Language>(() => (localStorage.getItem('rentals_language') as Language) || 'ar');
+
+  // Keep tr() in step with the chosen language before children render
+  setTrLanguage(language);
 
   const [showContractInfo, setShowContractInfoState] = useState<boolean>(false);
   const [showDeleteTerminatedTenant, setShowDeleteTerminatedTenantState] = useState<boolean>(false);

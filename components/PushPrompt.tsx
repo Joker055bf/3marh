@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { tr } from '../utils/tr';
+import { Icon } from './ui';
 import { useAuth } from '../contexts/AuthContext';
 import { getPushStatus, enablePush, pushStatusMessage, PushStatus } from '../services/pushService';
 
@@ -34,29 +36,29 @@ const PushPrompt: React.FC = () => {
       setNote(result === 'enabled' ? '' : pushStatusMessage(result));
     } catch (err) {
       console.error('Enabling notifications failed:', err);
-      setNote('تعذر تفعيل الإشعارات، حاول مرة أخرى.');
+      setNote(tr('تعذر تفعيل الإشعارات، حاول مرة أخرى.'));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="mx-8 mb-4 p-3 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 text-right">
+    <div className="mx-6 mb-4 p-3 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 text-right">
       <div className="flex items-start gap-2.5">
-        <span className="text-xl leading-none">🔔</span>
+        <span className="flex-none flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300"><Icon name="bell" className="w-5 h-5" /></span>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-amber-900 dark:text-amber-200">إشعارات الدفعات والعقود</p>
+          <p className="text-sm font-bold text-amber-900 dark:text-amber-200">{tr('إشعارات الدفعات والعقود')}</p>
           <p className="text-xs text-amber-800/80 dark:text-amber-300/80 mt-0.5 leading-relaxed">
-            {note || (status === 'off' ? 'فعّل الإشعارات لتصلك كل صباح: الدفعات المتأخرة والمستحقة اليوم والقادمة، والعقود قريبة الانتهاء.' : pushStatusMessage(status))}
+            {note || (status === 'off' ? tr('فعّل الإشعارات لتصلك كل صباح: الدفعات المتأخرة والمستحقة اليوم والقادمة، والعقود قريبة الانتهاء.') : pushStatusMessage(status))}
           </p>
           <div className="flex gap-2 mt-2">
             {status === 'off' && (
               <button onClick={enable} disabled={busy} className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold disabled:opacity-60">
-                {busy ? 'جاري التفعيل...' : 'تفعيل الإشعارات'}
+                {busy ? tr('جاري التفعيل...') : tr('تفعيل الإشعارات')}
               </button>
             )}
             <button onClick={dismiss} className="px-3 py-1.5 rounded-lg text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-bold">
-              لاحقاً
+              {tr('لاحقاً')}
             </button>
           </div>
         </div>

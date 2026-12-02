@@ -23,15 +23,15 @@ const UnitSelectionModal: React.FC<UnitSelectionModalProps> = ({
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-fade-in">
+        <div className="modal-backdrop fixed inset-0 bg-slate-950/45 backdrop-blur-[6px] flex items-center justify-center p-4 z-50">
             <div
-                className="bg-[#333333] text-white w-full max-w-[300px] rounded-lg shadow-xl overflow-hidden animate-scale-up"
+                className="modal-panel bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 w-full max-w-[320px] rounded-[1.5rem] shadow-2xl ring-1 ring-slate-900/5 dark:ring-white/10 overflow-hidden"
                 role="dialog"
                 aria-modal="true"
             >
                 {/* Header */}
-                <div className="p-4 border-b border-gray-600">
-                    <h3 className="text-lg font-medium text-center">{title}</h3>
+                <div className="p-4 border-b border-slate-100 dark:border-slate-800">
+                    <h3 className="font-display text-base font-semibold text-center">{title}</h3>
                 </div>
 
                 {/* List */}
@@ -39,28 +39,28 @@ const UnitSelectionModal: React.FC<UnitSelectionModalProps> = ({
                     {availableUnits.map((unit) => (
                         <label
                             key={unit}
-                            className="flex items-center justify-between px-4 py-3 border-b border-gray-600 hover:bg-gray-700 cursor-pointer last:border-0"
+                            className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800 hover:bg-blue-50 dark:hover:bg-slate-800 cursor-pointer last:border-0 transition-colors"
                             onClick={() => {
                                 onSelect(unit);
                                 onClose();
                             }}
                         >
-                            <span className="text-lg">{unit}</span>
+                            <span className="text-base font-bold">{unit}</span>
                             <div className="relative flex items-center">
                                 <input
                                     type="radio"
                                     name="unit_selection"
                                     checked={selectedUnit === unit}
                                     onChange={() => { }} // Handled by label click
-                                    className="peer h-5 w-5 appearance-none rounded-full border-2 border-gray-400 bg-transparent checked:border-[#4FD1C5] checked:bg-transparent"
+                                    className="peer h-5 w-5 appearance-none rounded-full border-2 border-slate-300 dark:border-slate-600 bg-transparent checked:border-blue-600 checked:bg-transparent"
                                 />
-                                <div className="pointer-events-none absolute inset-0 flex items-center justify-center peer-checked:after:block peer-checked:after:h-2.5 peer-checked:after:w-2.5 peer-checked:after:rounded-full peer-checked:after:bg-[#4FD1C5]"></div>
+                                <div className="pointer-events-none absolute inset-0 flex items-center justify-center peer-checked:after:block peer-checked:after:h-2.5 peer-checked:after:w-2.5 peer-checked:after:rounded-full peer-checked:after:bg-blue-600"></div>
                             </div>
 
                         </label>
                     ))}
                     {availableUnits.length === 0 && (
-                        <div className="p-4 text-center text-gray-400">
+                        <div className="p-4 text-center text-slate-400">
                             {t('buildingPage.noAvailableUnits')}
                         </div>
                     )}

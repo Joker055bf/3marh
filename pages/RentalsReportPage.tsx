@@ -437,7 +437,7 @@ const RentalsReportPage: React.FC = () => {
             key: 'due',
             label: t('rentalsReportPage.totalDue'),
             value: reportData.totalDue,
-            accent: 'from-sky-500 to-blue-600',
+            accent: 'tile-sky',
             icon: (
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6M8 6h8a2 2 0 012 2v11a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2z" />
             ),
@@ -446,7 +446,7 @@ const RentalsReportPage: React.FC = () => {
             key: 'paid',
             label: t('rentalsReportPage.totalPaid'),
             value: reportData.totalPaid,
-            accent: 'from-emerald-500 to-green-600',
+            accent: 'tile-mint',
             icon: (
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             ),
@@ -455,7 +455,7 @@ const RentalsReportPage: React.FC = () => {
             key: 'expenses',
             label: t('rentalsReportPage.totalExpenses'),
             value: reportData.totalExpenses,
-            accent: 'from-rose-500 to-red-600',
+            accent: 'tile-peach',
             icon: (
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             ),
@@ -466,14 +466,14 @@ const RentalsReportPage: React.FC = () => {
         <Layout>
             <Header title={`${t('rentalsReportPage.title')} - ${decodedBuildingName}`} showBackButton backTo={`/${buildingName}`} />
 
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden mb-4">
+            <div className="bg-white dark:bg-slate-900/80 rounded-3xl shadow-soft border border-slate-200/70 dark:border-slate-700/60 overflow-hidden mb-4">
                 <div className="flex items-center gap-2 px-4 pt-4 pb-1">
                     <span className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
                         </svg>
                     </span>
-                    <h2 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{t('rentalsReportPage.periodSectionTitle')}</h2>
+                    <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">{t('rentalsReportPage.periodSectionTitle')}</h2>
                 </div>
                 <div className="px-4 pb-4">
                     <DateRangeFilter
@@ -486,7 +486,7 @@ const RentalsReportPage: React.FC = () => {
                             setToDate('');
                         }}
                     />
-                    <button onClick={handleShareReport} disabled={isSharing} className={`mt-2 w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-2.5 rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 text-sm font-bold shadow-md shadow-blue-500/20 active:scale-[0.98] ${isSharing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                    <button onClick={handleShareReport} disabled={isSharing} className={`mt-2 w-full flex items-center justify-center gap-2 bg-slate-950 dark:bg-white dark:text-slate-950 text-white px-4 py-2.5 rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 text-sm font-bold shadow-soft active:scale-[0.98] ${isSharing ? 'opacity-70 cursor-not-allowed' : ''}`}>
                             {isSharing ? (
                                 <>
                                     <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -516,31 +516,31 @@ const RentalsReportPage: React.FC = () => {
                             type="button"
                             onClick={() => handleCardClick(card.key)}
                             disabled={!hasDateRange}
-                            className={`relative text-right bg-white dark:bg-slate-800 rounded-2xl p-3.5 transition-all duration-200 border ${
+                            className={`relative text-right ${card.accent} rounded-[1.75rem] p-4 transition-all duration-200 border-2 ${
                                 isSelected
-                                    ? 'border-indigo-500 shadow-lg shadow-indigo-500/15 ring-1 ring-indigo-500/40'
-                                    : 'border-slate-100 dark:border-slate-700 shadow-sm'
+                                    ? 'border-slate-950 dark:border-white shadow-lift'
+                                    : 'border-transparent'
                             } ${hasDateRange ? 'active:scale-[0.97] cursor-pointer' : 'opacity-55 cursor-not-allowed'}`}
                         >
                             <div className="flex items-center gap-2 mb-2">
-                                <span className={`w-7 h-7 rounded-lg bg-gradient-to-br ${card.accent} text-white flex items-center justify-center shrink-0 shadow-sm`}>
+                                <span className="w-8 h-8 rounded-xl bg-white/60 dark:bg-white/10 flex items-center justify-center shrink-0">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4">
                                         {card.icon}
                                     </svg>
                                 </span>
-                                <h3 className="text-[11px] leading-tight font-bold text-slate-500 dark:text-slate-400">{card.label}</h3>
+                                <h3 className="text-[11px] leading-tight font-bold opacity-75">{card.label}</h3>
                             </div>
-                            <p className={`text-xl font-black font-inter ${isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-slate-100'}`}>
+                            <p className="font-display text-2xl font-bold font-inter">
                                 {card.value.toFixed(2)}
                             </p>
-                            <p className={`mt-1 text-[10px] font-bold ${isSelected ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-400 dark:text-slate-500'}`}>
+                            <p className="mt-1 text-[10px] font-bold opacity-60">
                                 {isSelected ? t('rentalsReportPage.tapAgainForTable') : t('rentalsReportPage.tapForTable')}
                             </p>
                         </button>
                     );
                 })}
 
-                <div className="bg-slate-900 dark:bg-slate-700 rounded-2xl p-3.5 text-white shadow-md">
+                <div className="brand-hero rounded-[1.75rem] p-4 text-white">
                     <div className="flex items-center gap-2 mb-2">
                         <span className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4">
@@ -556,9 +556,9 @@ const RentalsReportPage: React.FC = () => {
                 </div>
             </div>
 
-            <div className="mt-4 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-4">
+            <div className="mt-4 bg-white dark:bg-slate-900/80 rounded-3xl shadow-soft border border-slate-200/70 dark:border-slate-700/60 p-4">
                 <div className="flex items-center justify-between mb-1">
-                    <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{t('rentalsReportPage.transactionsTitle')}</h3>
+                    <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">{t('rentalsReportPage.transactionsTitle')}</h3>
                     <span className="text-[11px] font-black text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded-full font-inter">{transactions.length}</span>
                 </div>
                 <p className="text-[11px] text-slate-400 dark:text-slate-500 mb-3 font-inter">
@@ -597,7 +597,7 @@ const RentalsReportPage: React.FC = () => {
                             href={downloadUrl}
                             download={shareableFile.name}
                             onClick={() => setTimeout(() => setShareFallbackOpen(false), 300)}
-                            className="inline-block w-full bg-blue-600 text-white px-6 py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 mt-4"
+                            className="inline-block w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white px-6 py-3 rounded-lg shadow-soft hover:shadow-lg transition-all duration-300 mt-4"
                         >
                             {t('share.downloadButton')}
                         </a>
@@ -617,7 +617,7 @@ const RentalsReportPage: React.FC = () => {
                     <div className="flex justify-center mt-6">
                         <button
                             onClick={() => setIsErrorModalOpen(false)}
-                            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                            className="bg-slate-950 dark:bg-white dark:text-slate-950 text-white px-6 py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors"
                         >
                             {t('settings.buttons.back')}
                         </button>

@@ -13,11 +13,11 @@ const BackArrowIcon: React.FC = () => {
   const isRTL = language === 'ar';
 
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5">
       {isRTL ? (
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
       ) : (
-        <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 12h-15m0 0l6.75 6.75M4.5 12l6.75-6.75" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
       )}
     </svg>
   );
@@ -53,12 +53,12 @@ const Header: React.FC<HeaderProps> = ({ title, showBackButton = false, backTo =
   }, [title]);
 
   return (
-    <header className="sticky top-2 z-40 flex items-center justify-between px-4 py-3 glass mb-6 rounded-2xl shadow-sm transition-all duration-300">
+    <header className="topbar -mx-4 flex items-center justify-between px-4 py-3 mb-4">
       <div className="flex-none w-12 flex justify-start">
         {showBackButton && (
           <button
             onClick={() => navigate(backTo)}
-            className="p-2 -ml-2 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full transition-colors"
+            className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
             aria-label={t('header.back')}
           >
             <BackArrowIcon />
@@ -69,7 +69,7 @@ const Header: React.FC<HeaderProps> = ({ title, showBackButton = false, backTo =
       <div ref={containerRef} className="flex-grow px-2 overflow-hidden flex justify-center items-center">
         <h1 
             ref={textRef} 
-            className={`text-xl font-bold text-slate-800 dark:text-white whitespace-nowrap ${isOverflowing ? (language === 'ar' ? 'scrolling-title-rtl' : 'scrolling-title-ltr') : 'truncate'}`}
+            className={`font-display text-xl md:text-2xl font-bold text-slate-950 dark:text-white whitespace-nowrap ${isOverflowing ? (language === 'ar' ? 'scrolling-title-rtl' : 'scrolling-title-ltr') : 'truncate'}`}
         >
           {title}
         </h1>

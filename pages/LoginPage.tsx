@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
+import { tr } from '../utils/tr';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from '../hooks/useTranslation';
 import { setLandlordName } from '../services/dbService';
 import { signIn, registerOwner, requestPasswordReset, authErrorMessage, MIN_PASSWORD_LENGTH } from '../services/authService';
 
-const LoginPage: React.FC = () => {
+interface LoginPageProps {
+  initialMode?: 'login' | 'register';
+  onShowIntro?: () => void;
+}
+
+const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntro }) => {
   const [view, setView] = useState<'login' | 'forgot_email'>('login');
-  const [isRegisterMode, setIsRegisterMode] = useState(false);
+  const [isRegisterMode, setIsRegisterMode] = useState(initialMode === 'register');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -40,7 +46,7 @@ const LoginPage: React.FC = () => {
           return;
         }
         if (password.length < MIN_PASSWORD_LENGTH) {
-          setError(`كلمة المرور يجب أن تكون ${MIN_PASSWORD_LENGTH} خانات على الأقل`);
+          setError(`${tr('كلمة المرور يجب أن تكون')} ${MIN_PASSWORD_LENGTH} ${tr('خانات على الأقل')}`);
           return;
         }
         if (!landlordName.trim()) {
@@ -78,15 +84,17 @@ const LoginPage: React.FC = () => {
 
   const renderLoginForm = () => (
     <div className="animate-fade-in">
-      <h2 className="text-3xl font-black mb-2 bg-gradient-to-l from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">
-        {isRegisterMode ? 'إنشاء حساب مالك' : t('auth.loginTitle')}
+      <h2 className="font-display text-[1.75rem] font-semibold mb-2 text-center text-slate-900 dark:text-white">
+        {isRegisterMode ? tr('إنشاء حساب مالك') : t('auth.loginTitle')}
       </h2>
       {isRegisterMode ? (
-        <p className="text-slate-500 dark:text-slate-400 mb-8 font-medium">
-          قم بإعداد حسابك كمالك عقار وابدأ الآن
+        <p className="text-slate-500 dark:text-slate-400 mb-8 font-medium text-center">
+          {tr('قم بإعداد حسابك كمالك عقار وابدأ الآن')}
         </p>
       ) : (
-        <div className="mb-6" />
+        <p className="text-slate-500 dark:text-slate-400 mb-7 font-medium text-center">
+          {tr('أهلاً بعودتك، سجّل دخولك لمتابعة عقاراتك')}
+        </p>
       )}
 
       <form onSubmit={handleAuth} className="space-y-5">
@@ -104,7 +112,7 @@ const LoginPage: React.FC = () => {
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full pl-10 rtl:pr-10 rtl:pl-4 p-3.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+              className="w-full pl-10 rtl:pr-10 rtl:pl-4 p-3.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950/40 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 focus:border-transparent transition-all"
               placeholder={t('auth.username')}
             />
           </div>
@@ -124,7 +132,7 @@ const LoginPage: React.FC = () => {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-10 rtl:pr-10 rtl:pl-4 p-3.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+              className="w-full pl-10 rtl:pr-10 rtl:pl-4 p-3.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950/40 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 focus:border-transparent transition-all"
               placeholder={t('auth.password')}
             />
           </div>
@@ -134,7 +142,7 @@ const LoginPage: React.FC = () => {
               onClick={() => { setView('forgot_email'); setError(''); }}
               className="mt-2 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline block w-full text-right rtl:text-right"
             >
-              نسيت كلمة المرور؟
+              {tr('نسيت كلمة المرور؟')}
             </button>
           )}
         </div>
@@ -156,13 +164,13 @@ const LoginPage: React.FC = () => {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder={t('setupModal.confirmPasswordLabel')}
-                  className="w-full pl-10 rtl:pr-10 rtl:pl-4 p-3.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="w-full pl-10 rtl:pr-10 rtl:pl-4 p-3.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950/40 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 focus:border-transparent transition-all"
                 />
               </div>
             </div>
             <div>
               <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                البريد الإلكتروني
+                {tr('البريد الإلكتروني')}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 rtl:right-0 rtl:left-auto pl-3 rtl:pr-3 flex items-center pointer-events-none">
@@ -174,7 +182,7 @@ const LoginPage: React.FC = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 rtl:pr-10 rtl:pl-4 p-3.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="w-full pl-10 rtl:pr-10 rtl:pl-4 p-3.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950/40 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 focus:border-transparent transition-all"
                   placeholder="example@mail.com"
                 />
               </div>
@@ -195,7 +203,7 @@ const LoginPage: React.FC = () => {
                   value={landlordName}
                   onChange={(e) => setLandlordNameState(e.target.value)}
                   placeholder={t('setupModal.landlordNameLabel')}
-                  className="w-full pl-10 rtl:pr-10 rtl:pl-4 p-3.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="w-full pl-10 rtl:pr-10 rtl:pl-4 p-3.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950/40 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 focus:border-transparent transition-all"
                 />
               </div>
             </div>
@@ -214,7 +222,7 @@ const LoginPage: React.FC = () => {
         <button
           type="submit"
           disabled={isLoading}
-          className={`w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-4 px-4 rounded-2xl shadow-lg transition-all text-lg mt-2 flex justify-center items-center gap-2 ${isLoading ? 'opacity-70 cursor-wait' : 'shadow-blue-500/40 hover:shadow-xl hover:shadow-blue-500/30 hover:-translate-y-0.5 active:scale-[0.98]'}`}
+          className={`w-full bg-slate-950 dark:bg-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-200 text-white font-bold py-4 px-4 rounded-2xl shadow-lg transition-all text-lg mt-2 flex justify-center items-center gap-2 ${isLoading ? 'opacity-70 cursor-wait' : ' hover:shadow-xl hover: hover:-translate-y-0.5 active:scale-[0.98]'}`}
         >
           {isLoading ? (
             <>
@@ -222,17 +230,17 @@ const LoginPage: React.FC = () => {
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
-              {isRegisterMode ? 'جاري إنشاء الحساب...' : 'جاري تسجيل الدخول...'}
+              {isRegisterMode ? tr('جاري إنشاء الحساب...') : tr('جاري تسجيل الدخول...')}
             </>
           ) : (
-            isRegisterMode ? 'إنشاء حساب جديد' : t('auth.loginButton')
+            isRegisterMode ? tr('إنشاء حساب جديد') : t('auth.loginButton')
           )}
         </button>
       </form>
 
       <div className="mt-7 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
         <p className="text-slate-500 dark:text-slate-400 text-sm">
-          {isRegisterMode ? 'لديك حساب مسجل مسبقاً؟' : 'مستخدم جديد؟'}{' '}
+          {isRegisterMode ? tr('لديك حساب مسجل مسبقاً؟') : tr('مستخدم جديد؟')}{' '}
           <button
             onClick={() => {
               setIsRegisterMode(!isRegisterMode);
@@ -240,7 +248,7 @@ const LoginPage: React.FC = () => {
             }}
             className="text-blue-600 dark:text-blue-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-extrabold transition-colors underline-offset-4 hover:underline focus:outline-none"
           >
-            {isRegisterMode ? 'سجل دخولك من هنا' : 'قم بإنشاء حساب جديد الآن'}
+            {isRegisterMode ? tr('سجل دخولك من هنا') : tr('قم بإنشاء حساب جديد الآن')}
           </button>
         </p>
       </div>
@@ -251,19 +259,19 @@ const LoginPage: React.FC = () => {
     <div className="animate-fade-in">
       <button onClick={() => { setView('login'); setRecoveryEmail(''); setResetSent(false); setError(''); }} className="mb-6 flex items-center gap-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors font-bold">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 rtl:rotate-180"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
-        رجوع لتسجيل الدخول
+        {tr('رجوع لتسجيل الدخول')}
       </button>
-      <h2 className="text-2xl font-black text-slate-800 dark:text-white mb-2">نسيت كلمة المرور؟</h2>
-      <p className="text-slate-500 dark:text-slate-400 mb-6 font-medium">أدخل البريد الإلكتروني المسجل في حسابك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة</p>
+      <h2 className="font-display text-2xl font-semibold text-slate-900 dark:text-white mb-2">{tr('نسيت كلمة المرور؟')}</h2>
+      <p className="text-slate-500 dark:text-slate-400 mb-6 font-medium">{tr('أدخل البريد الإلكتروني المسجل في حسابك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة')}</p>
       
       {resetSent ? (
         <div className="p-4 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 rounded-xl text-sm font-medium leading-relaxed">
-          إذا كان هذا البريد مسجلاً لدينا، ستصلك رسالة خلال دقائق تحتوي على رابط لتعيين كلمة مرور جديدة. تحقق أيضاً من مجلد الرسائل غير المرغوب فيها.
+          {tr('إذا كان هذا البريد مسجلاً لدينا، ستصلك رسالة خلال دقائق تحتوي على رابط لتعيين كلمة مرور جديدة. تحقق أيضاً من مجلد الرسائل غير المرغوب فيها.')}
         </div>
       ) : (
       <form onSubmit={handleStartRecovery} className="space-y-4">
         <div>
-          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">البريد الإلكتروني المسجل</label>
+          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">{tr('البريد الإلكتروني المسجل')}</label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 rtl:right-0 rtl:left-auto pl-3 rtl:pr-3 flex items-center pointer-events-none">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-slate-400">
@@ -275,7 +283,7 @@ const LoginPage: React.FC = () => {
               value={recoveryEmail}
               onChange={e => setRecoveryEmail(e.target.value)}
               required
-              className="w-full pl-10 rtl:pr-10 rtl:pl-4 p-3.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 rtl:pr-10 rtl:pl-4 p-3.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950/40 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500"
               placeholder="example@mail.com"
             />
           </div>
@@ -288,11 +296,11 @@ const LoginPage: React.FC = () => {
             <span>{error}</span>
           </div>
         )}
-        <button type="submit" disabled={isLoading} className={`w-full bg-blue-600 text-white py-4 rounded-xl font-bold shadow-lg shadow-blue-500/30 hover:bg-blue-700 transition-all ${isLoading ? 'opacity-50' : ''}`}>
-          {isLoading ? 'جاري الإرسال...' : 'إرسال رابط استعادة كلمة المرور'}
+        <button type="submit" disabled={isLoading} className={`w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-4 rounded-xl font-bold shadow-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-all ${isLoading ? 'opacity-50' : ''}`}>
+          {isLoading ? tr('جاري الإرسال...') : tr('إرسال رابط استعادة كلمة المرور')}
         </button>
         <p className="text-xs text-slate-400 dark:text-slate-500 text-center leading-relaxed">
-          إذا لم يكن لحسابك بريد إلكتروني، تواصل مع الدعم لإعادة تعيين كلمة المرور. حسابات العمال يعيد تعيينها المالك.
+          {tr('إذا لم يكن لحسابك بريد إلكتروني، تواصل مع الدعم لإعادة تعيين كلمة المرور. حسابات العمال يعيد تعيينها المالك.')}
         </p>
       </form>
       )}
@@ -300,20 +308,19 @@ const LoginPage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-slate-100 via-blue-50/30 to-indigo-50/40 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4 transition-colors duration-500 relative overflow-hidden">
+    <div className="min-h-dvh flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background blobs */}
-      <div className="absolute top-[-15%] right-[-10%] w-[50%] h-[50%] bg-blue-500/10 blur-[120px] rounded-full" />
-      <div className="absolute bottom-[-15%] left-[-10%] w-[50%] h-[50%] bg-indigo-500/10 blur-[120px] rounded-full" />
-      <div className="absolute top-[40%] left-[30%] w-[30%] h-[30%] bg-violet-400/5 blur-[80px] rounded-full" />
+      <div aria-hidden="true" className="pointer-events-none absolute top-[-12%] right-[-12%] w-[55%] h-[55%] bg-blue-500/15 blur-[120px] rounded-full animate-float" />
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-[-15%] left-[-10%] w-[50%] h-[50%] bg-sand-400/15 blur-[120px] rounded-full" />
 
-      <div className="w-full max-w-md z-10">
-        <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl p-8 md:p-10 rounded-[2.5rem] shadow-[0_25px_60px_rgba(59,130,246,0.12)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.4)] border border-white/60 dark:border-slate-700/50">
+      <div className="w-full max-w-md z-10 page-enter">
+        <div className="glass-card p-7 md:p-10 rounded-[2.25rem]">
           
           {/* App Icon */}
           <div className="flex justify-center mb-7">
             <div className="relative">
-              <div className="absolute inset-0 bg-blue-500 rounded-3xl blur-xl opacity-40 scale-110" />
-              <div className="relative bg-gradient-to-br from-blue-500 to-indigo-600 p-4 rounded-3xl shadow-2xl shadow-blue-500/40">
+              <div className="absolute inset-0 bg-blue-500 rounded-3xl blur-xl opacity-30 scale-110" />
+              <div className="relative brand-mark p-4 rounded-3xl animate-float">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-11 h-11 text-white">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
                 </svg>
@@ -326,8 +333,22 @@ const LoginPage: React.FC = () => {
         </div>
 
         {/* Footer */}
-        <p className="text-center text-xs text-slate-400 dark:text-slate-600 mt-6 font-medium">
-          تطوير وبرمجة: <span className="text-blue-500 dark:text-blue-400 font-bold">JokeR_β</span>
+        {onShowIntro && (
+          <div className="text-center mt-5">
+            <button
+              type="button"
+              onClick={onShowIntro}
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-blue-700 dark:text-slate-400 dark:hover:text-blue-300"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+              </svg>
+              {tr('تعرّف على التطبيق')}
+            </button>
+          </div>
+        )}
+        <p className="text-center text-xs text-slate-400 dark:text-slate-600 mt-4 font-medium">
+          {tr('تطوير وبرمجة:')} <span className="text-sand-600 dark:text-sand-400 font-bold">JokeR_β</span>
         </p>
       </div>
     </div>

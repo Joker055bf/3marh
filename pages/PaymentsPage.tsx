@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { tr } from '../utils/tr';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { createRoot } from 'react-dom/client';
 import Layout from '../components/Layout';
@@ -82,7 +83,7 @@ const PaymentsPage: React.FC = () => {
         } else {
             // Un-marking erases the recorded amounts and dates for this payment, so ask first.
             const hasRecordedMoney = payment.isPaid || (payment.paidAmount || 0) > 0;
-            if (hasRecordedMoney && !window.confirm('إلغاء تسجيل هذه الدفعة؟ سيتم حذف المبالغ المسجلة وتواريخها لهذه الدفعة.')) {
+            if (hasRecordedMoney && !window.confirm(tr('إلغاء تسجيل هذه الدفعة؟ سيتم حذف المبالغ المسجلة وتواريخها لهذه الدفعة.'))) {
                 return;
             }
             updatePaymentStatus(payment.id, false);
@@ -284,15 +285,15 @@ const PaymentsPage: React.FC = () => {
     if (!tenant) {
         return (
             <Layout>
-                <header className="bg-white dark:bg-slate-800 shadow-sm sticky top-0 z-40 rounded-b-2xl mb-4 border-b border-slate-100 dark:border-slate-700">
+                <header className="topbar -mx-4 mb-5 animate-fade-in">
                     <div className="flex items-center justify-between px-4 py-3">
                         <div className="flex items-center gap-2">
-                            <button onClick={() => navigate(backLink)} className="p-1.5 text-slate-500 bg-slate-100 rounded-full flex items-center justify-center">
+                            <button onClick={() => navigate(backLink)} className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5 rtl:rotate-180 transform">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                                 </svg>
                             </button>
-                            <h1 className="text-lg font-bold text-slate-400">{isLoaded ? t('paymentsPage.tenantNotFound') : t('paymentsPage.loading')}</h1>
+                            <h1 className="font-display text-lg font-semibold text-slate-400">{isLoaded ? t('paymentsPage.tenantNotFound') : t('paymentsPage.loading')}</h1>
                         </div>
                     </div>
                 </header>
@@ -318,20 +319,20 @@ const PaymentsPage: React.FC = () => {
     return (
         <Layout>
             {/* Custom Styled Header for Payments */}
-            <header className="bg-white dark:bg-slate-800 shadow-sm sticky top-0 z-40 rounded-b-2xl mb-4 border-b border-slate-100 dark:border-slate-700">
+            <header className="topbar -mx-4 mb-5 animate-fade-in">
                 <div className="flex items-center justify-between px-4 py-3">
                     {/* Right side: Small Back Button + Small Tenant Name */}
                     <div className="flex items-center gap-1.5">
                         <button
                             onClick={() => navigate(backLink)}
-                            className="p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full transition-colors flex items-center justify-center"
-                            title="رجوع"
+                            className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
+                            title={tr('رجوع')}
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4 rtl:rotate-180 transform">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                             </svg>
                         </button>
-                        <h1 className="text-sm font-bold text-slate-600 dark:text-slate-300 truncate max-w-[200px]">
+                        <h1 className="font-display text-xl font-bold text-slate-950 dark:text-white truncate max-w-[200px]">
                             {tenant.name}
                         </h1>
                     </div>
@@ -343,26 +344,26 @@ const PaymentsPage: React.FC = () => {
             </header>
 
             <div className="px-4 mb-5">
-                <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-4">
-                    <div className="grid grid-cols-3 gap-2 text-center mb-3">
-                        <div className="bg-slate-50 dark:bg-slate-700/60 rounded-xl py-2.5 border border-slate-100 dark:border-slate-700">
-                            <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">{t('paymentsPage.amount')}</p>
-                            <p className="text-sm font-black text-slate-800 dark:text-slate-100 font-inter">{effectiveRentAmount.toFixed(2)}</p>
+                <div className="brand-hero relative overflow-hidden rounded-[1.75rem] p-4 text-white shadow-lift animate-scale-in">
+                    <div className="grid grid-cols-3 gap-2 text-center mb-4">
+                        <div className="bg-white/10 ring-1 ring-white/15 rounded-2xl py-3 backdrop-blur-sm">
+                            <p className="text-[11px] font-bold text-white/70 mb-0.5">{t('paymentsPage.amount')}</p>
+                            <p className="text-base font-black text-white font-inter">{effectiveRentAmount.toFixed(2)}</p>
                         </div>
-                        <div className="bg-slate-50 dark:bg-slate-700/60 rounded-xl py-2.5 border border-slate-100 dark:border-slate-700">
-                            <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">{t('paymentsPage.dueTotal')}</p>
-                            <p className="text-sm font-black text-blue-600 dark:text-blue-400 font-inter">{totalDue.toFixed(2)}</p>
+                        <div className="bg-white/10 ring-1 ring-white/15 rounded-2xl py-3 backdrop-blur-sm">
+                            <p className="text-[11px] font-bold text-white/70 mb-0.5">{t('paymentsPage.dueTotal')}</p>
+                            <p className="text-base font-black text-sand-200 font-inter">{totalDue.toFixed(2)}</p>
                         </div>
-                        <div className="bg-slate-50 dark:bg-slate-700/60 rounded-xl py-2.5 border border-slate-100 dark:border-slate-700">
-                            <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">{t('paymentsPage.collectedTotal')}</p>
-                            <p className="text-sm font-black text-emerald-600 dark:text-emerald-400 font-inter">{totalCollected.toFixed(2)}</p>
+                        <div className="bg-white/10 ring-1 ring-white/15 rounded-2xl py-3 backdrop-blur-sm">
+                            <p className="text-[11px] font-bold text-white/70 mb-0.5">{t('paymentsPage.collectedTotal')}</p>
+                            <p className="text-base font-black text-emerald-200 font-inter">{totalCollected.toFixed(2)}</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2 mb-3">
-                        <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
-                            <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-green-600 transition-all duration-500" style={{ width: `${collectedPercent}%` }} />
+                        <div className="flex-1 h-2 rounded-full bg-white/20 overflow-hidden">
+                            <div className="h-full rounded-full bg-gradient-to-l from-emerald-200 to-emerald-400 transition-all duration-700 ease-out-expo" style={{ width: `${collectedPercent}%` }} />
                         </div>
-                        <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 font-inter w-9 text-left">{collectedPercent.toFixed(0)}%</span>
+                        <span className="text-[11px] font-black text-white/80 font-inter w-9 text-left">{collectedPercent.toFixed(0)}%</span>
                     </div>
                     <div>
                         {isOwner && (
@@ -370,15 +371,15 @@ const PaymentsPage: React.FC = () => {
                                 <button
                                     onClick={handleShareStatement}
                                     disabled={isSharing}
-                                    className={`flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-2.5 rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-300 text-sm font-bold mx-auto shadow-lg shadow-blue-500/30 hover:shadow-blue-600/40 hover:-translate-y-0.5 active:scale-95 ${isSharing ? 'opacity-75 cursor-not-allowed' : ''}`}
+                                    className={`flex items-center justify-center gap-2 bg-white text-blue-800 hover:bg-blue-50 shadow-lg px-6 py-2.5 rounded-xl transition-all duration-300 text-sm font-bold mx-auto shadow-lg hover: hover:-translate-y-0.5 active:scale-95 ${isSharing ? 'opacity-75 cursor-not-allowed' : ''}`}
                                 >
                                     {isSharing ? (
                                         <>
-                                            <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-blue-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                             </svg>
-                                            {t('share.processing') || 'جاري المشاركة...'}
+                                            {t('share.processing') || tr('جاري المشاركة...')}
                                         </>
                                     ) : (
                                         <>
@@ -396,16 +397,16 @@ const PaymentsPage: React.FC = () => {
             </div>
 
             <div className="mt-6 flow-root pb-6">
-                <ul className="space-y-4">
+                <ul className="space-y-4 stagger">
                     {payments.map((payment) => {
                         const isCancelled = isCancelledPayment(payment);
 
                         return (
-                            <li key={payment.id} data-unpaid={!payment.isPaid && !isCancelled ? 'true' : 'false'} className="p-4 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 transition-all duration-200">
-                                <div className="relative flex items-center gap-4 md:gap-6">
+                            <li key={payment.id} data-unpaid={!payment.isPaid && !isCancelled ? 'true' : 'false'} className="p-4 surface rounded-[1.5rem] transition-all duration-200">
+                                <div className="relative flex items-center gap-3">
                                     <div>
-                                        <span className={`h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white dark:ring-slate-800 ${isCancelled ? 'bg-red-500' : payment.isPaid ? 'bg-green-500' : (payment.paidAmount && payment.paidAmount > 0) ? 'bg-orange-400' : 'bg-slate-400'}`}>
-                                            <svg className="h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                        <span className={`h-11 w-11 rounded-2xl flex items-center justify-center ${isCancelled ? 'bg-red-100 text-red-600 dark:bg-red-950/50 dark:text-red-300' : payment.isPaid ? 'tile-mint' : (payment.paidAmount && payment.paidAmount > 0) ? 'tile-peach' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>
+                                            <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                                 {isCancelled ? (
                                                     <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
                                                 ) : payment.isPaid ? (
@@ -416,9 +417,9 @@ const PaymentsPage: React.FC = () => {
                                             </svg>
                                         </span>
                                     </div>
-                                    <div className="min-w-0 flex-1 flex justify-between items-center">
+                                    <div className="min-w-0 flex-1 flex justify-between items-center gap-3">
                                         <div>
-                                            <p className="text-sm font-black text-slate-900 dark:text-slate-100 font-inter">{payment.amount.toFixed(2)}</p>
+                                            <p className="font-display text-lg font-bold text-slate-950 dark:text-white font-inter leading-tight">{payment.amount.toFixed(2)}</p>
                                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('paymentsPage.payment')} <span className="font-bold text-slate-700 dark:text-slate-200">{payment.paymentNo}</span></p>
                                             <p className="text-xs text-slate-500 dark:text-slate-400">{t('paymentsPage.dueDate')}: <span className="font-inter" style={{ direction: 'ltr' }}>{formatDateForDisplayPadded(payment.dueDate, '', '/')}</span></p>
                                             
@@ -473,14 +474,14 @@ const PaymentsPage: React.FC = () => {
                                                 return null;
                                             })()}
                                         </div>
-                                        <div className="flex items-center gap-3">
-                                            <div className={`text-sm font-bold ${!isCancelled && canHandlePayments ? 'cursor-pointer' : ''}`} onClick={() => { if (!isCancelled && canHandlePayments) handleStatusChange(payment, !payment.isPaid); }}>
+                                        <div className="flex-none flex flex-col items-center gap-2">
+                                            <div className={`text-xs font-bold ${!isCancelled && canHandlePayments ? 'cursor-pointer' : ''}`} onClick={() => { if (!isCancelled && canHandlePayments) handleStatusChange(payment, !payment.isPaid); }}>
                                                 {isCancelled ? (
-                                                    <span className="text-red-600 text-lg">{t('paymentsPage.cancelled')}</span>
+                                                    <span className="inline-block whitespace-nowrap rounded-full px-2.5 py-1 bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300">{t('paymentsPage.cancelled')}</span>
                                                 ) : payment.isPaid ? (
-                                                    <span className="text-green-600 text-lg">{t('paymentsPage.paid')}</span>
+                                                    <span className="inline-block whitespace-nowrap rounded-full px-2.5 py-1 tile-mint">{t('paymentsPage.paid')}</span>
                                                 ) : (
-                                                    <span className="text-slate-500">{t('paymentsPage.unpaid')}</span>
+                                                    <span className="inline-block whitespace-nowrap rounded-full px-2.5 py-1 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{t('paymentsPage.unpaid')}</span>
                                                 )}
                                             </div>
 
@@ -488,7 +489,7 @@ const PaymentsPage: React.FC = () => {
                                                 <div className="flex flex-col items-center gap-2">
                                                     <label className={`relative ${canHandlePayments ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'}`}>
                                                         <input type="checkbox" className="sr-only" checked={payment.isPaid} disabled={!canHandlePayments} onChange={(e) => handleStatusChange(payment, e.target.checked)} />
-                                                        <div className={`block w-12 h-7 rounded-full transition-colors ${payment.isPaid ? 'bg-green-500' : 'bg-slate-300 dark:bg-slate-600'}`}></div>
+                                                        <div className={`block w-12 h-7 rounded-full transition-colors ${payment.isPaid ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}`}></div>
                                                         <div className={`dot absolute left-1 top-1 bg-white w-5 h-5 rounded-full transition-transform ${payment.isPaid ? 'transform translate-x-5' : ''}`}></div>
                                                     </label>
 
@@ -496,10 +497,10 @@ const PaymentsPage: React.FC = () => {
                                                         <button
                                                             onClick={() => handleShareReceipt(payment)}
                                                             disabled={isSharing}
-                                                            className={`flex items-center gap-1 glass text-blue-600 dark:text-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-900/30 px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 no-print whitespace-nowrap shadow-sm hover:shadow-md hover:scale-105 active:scale-95 ${isSharing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                            className={`flex items-center gap-1 bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 px-3 py-1.5 rounded-full text-xs font-bold transition-all duration-200 no-print whitespace-nowrap ${isSharing ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                         >
                                                             {isSharing ? (
-                                                                <svg className="animate-spin h-4 w-4 text-blue-600 dark:text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                                <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                                                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                                                 </svg>
@@ -535,7 +536,7 @@ const PaymentsPage: React.FC = () => {
                             href={downloadUrl}
                             download={shareableFile.name}
                             onClick={() => setTimeout(() => setShareFallbackOpen(false), 300)}
-                            className="inline-block w-full bg-blue-600 text-white px-6 py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 mt-4"
+                            className="inline-block w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white px-6 py-3 rounded-lg shadow-soft hover:shadow-lg transition-all duration-300 mt-4"
                         >
                             {t('share.downloadButton')}
                         </a>
@@ -616,7 +617,7 @@ const PaymentsPage: React.FC = () => {
                                             setPartialPaidAmount(val);
                                         }
                                     }}
-                                    className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                    className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
                                     placeholder="0"
                                     autoFocus
                                 />
@@ -633,7 +634,7 @@ const PaymentsPage: React.FC = () => {
                                 <button
                                     onClick={() => confirmPayment(false)}
                                     disabled={!partialPaidAmount || Number(partialPaidAmount) <= 0}
-                                    className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-blue-500/30 transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
+                                    className="flex-1 bg-slate-950 dark:bg-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-200 disabled:opacity-50 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
                                 >
                                     {t('paymentsPage.save')}
                                 </button>
@@ -642,7 +643,7 @@ const PaymentsPage: React.FC = () => {
                                         setIsPartialMode(false);
                                         setPartialPaidAmount('');
                                     }}
-                                    className="flex-1 bg-slate-200 dark:bg-slate-600 hover:bg-slate-300 dark:hover:bg-slate-500 text-slate-800 dark:text-slate-100 font-bold py-3 px-4 rounded-xl shadow-md transition-all duration-200"
+                                    className="flex-1 bg-slate-200 dark:bg-slate-600 hover:bg-slate-300 dark:hover:bg-slate-500 text-slate-800 dark:text-slate-100 font-bold py-3 px-4 rounded-xl shadow-soft transition-all duration-200"
                                 >
                                     {t('paymentsPage.cancel')}
                                 </button>

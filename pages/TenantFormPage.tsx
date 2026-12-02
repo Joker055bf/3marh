@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { tr, isEnglish } from '../utils/tr';
+import { Icon, IconName } from '../components/ui';
 import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Modal from '../components/Modal';
@@ -12,6 +14,14 @@ import { calculateEndDate, formatDateForDisplayPadded, formatDateForInput, parse
 import { preprocessImage, extractIdDataFromImage, shrinkDataUrl } from '../utils/ocrUtils';
 import AccessDenied from '../components/AccessDenied';
 import { usePermissions } from '../hooks/usePermissions';
+
+// Heading at the top of each form card.
+const SectionTitle: React.FC<{ icon: IconName; title: string }> = ({ icon, title }) => (
+  <h2 className="flex items-center gap-2.5 font-display text-base font-bold text-slate-950 dark:text-white">
+    <span className="h-9 w-9 rounded-xl tile-lilac flex items-center justify-center"><Icon name={icon} className="w-[18px] h-[18px]" /></span>
+    {title}
+  </h2>
+);
 
 const TenantFormPage: React.FC = () => {
     const { buildingName, flatNo } = useParams<{ buildingName: string; flatNo?: string }>();
@@ -252,7 +262,7 @@ const TenantFormPage: React.FC = () => {
         try {
             setIsPhotoSectionOpen(true);
             setIsOcrLoading(true);
-            setOcrMessage({ type: 'info', text: 'جاري فحص وقراءة بيانات الهوية / الإقامة...' });
+            setOcrMessage({ type: 'info', text: tr('جاري فحص وقراءة بيانات الهوية / الإقامة...') });
 
             const optimizedDataUrl = await preprocessImage(file);
             setTenant(prev => ({ ...prev, idPhoto: optimizedDataUrl }));
@@ -264,15 +274,15 @@ const TenantFormPage: React.FC = () => {
 
             if (extracted.name && extracted.name.trim().length > 2) {
                 updates.name = extracted.name.trim();
-                foundFields.push('الاسم');
+                foundFields.push(tr('الاسم'));
             }
             if (extracted.idNumber && extracted.idNumber.length === 10) {
                 updates.idNumber = extracted.idNumber;
-                foundFields.push('رقم الهوية');
+                foundFields.push(tr('رقم الهوية'));
             }
             if (extracted.nationality && extracted.nationality.trim().length > 1) {
                 updates.nationality = extracted.nationality.trim();
-                foundFields.push('الجنسية');
+                foundFields.push(tr('الجنسية'));
             }
 
             if (foundFields.length > 0) {
@@ -282,19 +292,19 @@ const TenantFormPage: React.FC = () => {
                 }));
                 setOcrMessage({
                     type: 'success',
-                    text: `تم استخراج (${foundFields.join('، ')}) تلقائياً بنجاح! يمكنك مراجعتها وتعديلها.`
+                    text: `${tr('تم استخراج')} (${foundFields.join(isEnglish() ? ', ' : '، ')}) ${tr('تلقائياً بنجاح! يمكنك مراجعتها وتعديلها.')}`
                 });
             } else {
                 setOcrMessage({
                     type: 'info',
-                    text: 'لم نتمكن من قراءة البيانات تلقائياً بوضوح. يمكنك إدخال البيانات يدوياً في الحقول أدناه.'
+                    text: tr('لم نتمكن من قراءة البيانات تلقائياً بوضوح. يمكنك إدخال البيانات يدوياً في الحقول أدناه.')
                 });
             }
         } catch (err) {
             console.error('Image processing error:', err);
             setOcrMessage({
                 type: 'error',
-                text: 'تعذر استخراج البيانات من الصورة. يمكنك إدخال البيانات يدوياً بكل سهولة.'
+                text: tr('تعذر استخراج البيانات من الصورة. يمكنك إدخال البيانات يدوياً بكل سهولة.')
             });
         } finally {
             setIsOcrLoading(false);
@@ -438,45 +448,48 @@ const TenantFormPage: React.FC = () => {
     return (
         <Layout>
             {/* Header */}
-            <header className="bg-white dark:bg-slate-800 shadow-sm sticky top-0 z-40 rounded-b-2xl mb-4 border-b border-slate-100 dark:border-slate-700">
+            <header className="topbar -mx-4 mb-5 animate-fade-in">
                 <div className="flex items-center justify-between px-4 py-3">
                     <div className="flex items-center gap-2">
                         <button
                             onClick={() => navigate(backLink)}
-                            className="p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full transition-colors flex items-center justify-center shadow-sm"
-                            title="رجوع"
+                            className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
+                            title={tr('رجوع')}
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5 rtl:rotate-180 transform">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                             </svg>
                         </button>
-                        <h1 className="text-lg md:text-xl font-extrabold text-slate-800 dark:text-white truncate max-w-[250px]">
+                        <h1 className="font-display text-xl md:text-2xl font-bold text-slate-950 dark:text-white truncate max-w-[250px]">
                             {isEditing || isRenewing ? tenant.name : pageTitle}
                         </h1>
                     </div>
                 </div>
             </header>
 
-            <form onSubmit={handleSubmit} className="glass-card p-5 md:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-700/50 space-y-5 animate-scale-in mb-8 mt-4">
+            <form onSubmit={handleSubmit} className="space-y-4 mb-8 mt-1">
+
+                <section className="surface p-4 md:p-5 space-y-5 animate-fade-in">
+                <SectionTitle icon="user" title={tr('بيانات المستأجر')} />
 
                 {/* Section: ID / Iqama Photo & OCR Extraction (Compact & Collapsible / Dropdown) */}
-                <div className="bg-gradient-to-r from-blue-50/70 to-indigo-50/60 dark:from-slate-800 dark:to-slate-700/80 rounded-2xl border border-blue-200/80 dark:border-slate-600 shadow-sm overflow-hidden transition-all">
+                <div className="bg-blue-50/60 dark:bg-slate-800/60 rounded-2xl border border-blue-200/70 dark:border-slate-700 overflow-hidden transition-all">
                     {/* Collapsible Header Bar */}
                     <div
                         onClick={() => setIsPhotoSectionOpen(!isPhotoSectionOpen)}
                         className="p-3 px-3.5 flex items-center justify-between cursor-pointer hover:bg-blue-100/40 dark:hover:bg-slate-700/50 transition-colors select-none"
                     >
                         <div className="flex items-center gap-2">
-                            <span className="p-1.5 bg-blue-600 text-white rounded-lg shadow-sm">
+                            <span className="p-1.5 bg-slate-950 dark:bg-white dark:text-slate-950 text-white rounded-lg shadow-sm">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
                                 </svg>
                             </span>
                             <div>
                                 <h3 className="font-bold text-slate-800 dark:text-white text-xs md:text-sm flex items-center gap-1.5">
-                                    <span>صورة الهوية أو الإقامة</span>
+                                    <span>{tr('صورة الهوية أو الإقامة')}</span>
                                     <span className="text-[10px] font-normal text-blue-600 dark:text-blue-400 bg-blue-100/70 dark:bg-blue-900/40 px-1.5 py-0.5 rounded-full">
-                                        تعبئة تلقائية
+                                        {tr('تعبئة تلقائية')}
                                     </span>
                                 </h3>
                             </div>
@@ -485,11 +498,11 @@ const TenantFormPage: React.FC = () => {
                         <div className="flex items-center gap-2">
                             {tenant.idPhoto ? (
                                 <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
-                                    ✓ مرفقة
+                                    {tr('✓ مرفقة')}
                                 </span>
                             ) : (
                                 <span className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline">
-                                    اضغط للفتح
+                                    {tr('اضغط للفتح')}
                                 </span>
                             )}
                             <svg
@@ -538,7 +551,7 @@ const TenantFormPage: React.FC = () => {
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
                                         </svg>
-                                        <span>التقاط بالكاميرا</span>
+                                        <span>{tr('التقاط بالكاميرا')}</span>
                                     </button>
 
                                     <button
@@ -550,7 +563,7 @@ const TenantFormPage: React.FC = () => {
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                                         </svg>
-                                        <span>اختيار صورة</span>
+                                        <span>{tr('اختيار صورة')}</span>
                                     </button>
                                 </div>
                             ) : (
@@ -562,19 +575,19 @@ const TenantFormPage: React.FC = () => {
                                     >
                                         <img
                                             src={photoPreview || undefined}
-                                            alt="هوية المستأجر"
+                                            alt={tr('هوية المستأجر')}
                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                                         />
                                         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-bold">
-                                            🔍
+                                            <Icon name="search" className="w-4 h-4" />
                                         </div>
                                     </div>
 
                                     <div className="flex-1 min-w-0">
                                         <p className="text-xs font-bold text-slate-700 dark:text-slate-300 truncate">
-                                            صورة الهوية / الإقامة
+                                            {tr('صورة الهوية / الإقامة')}
                                         </p>
-                                        <p className="text-[10px] text-slate-400">انقر للتكبير أو استبدل</p>
+                                        <p className="text-[10px] text-slate-400">{tr('انقر للتكبير أو استبدل')}</p>
                                     </div>
 
                                     <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -582,27 +595,28 @@ const TenantFormPage: React.FC = () => {
                                             type="button"
                                             onClick={() => setIsPhotoPreviewOpen(true)}
                                             className="text-xs bg-blue-50 hover:bg-blue-100 dark:bg-slate-700 dark:hover:bg-slate-600 text-blue-600 dark:text-blue-400 p-1.5 px-2 rounded-lg font-bold transition-colors"
-                                            title="تكبير"
+                                            title={tr('تكبير')}
                                         >
-                                            تكبير
+                                            {tr('تكبير')}
                                         </button>
                                         <button
                                             type="button"
                                             disabled={isOcrLoading}
                                             onClick={() => fileInputRef.current?.click()}
                                             className="text-xs bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 p-1.5 px-2 rounded-lg font-bold transition-colors"
-                                            title="تغيير"
+                                            title={tr('تغيير')}
                                         >
-                                            تغيير
+                                            {tr('تغيير')}
                                         </button>
                                         <button
                                             type="button"
                                             disabled={isOcrLoading}
                                             onClick={handleRemovePhoto}
                                             className="text-xs bg-red-50 hover:bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400 p-1.5 px-2 rounded-lg font-bold transition-colors"
-                                            title="حذف"
+                                            title={tr('حذف')}
+                                            aria-label={tr('حذف')}
                                         >
-                                            🗑️
+                                            <Icon name="trash" className="w-4 h-4" />
                                         </button>
                                     </div>
                                 </div>
@@ -615,7 +629,7 @@ const TenantFormPage: React.FC = () => {
                                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                     </svg>
-                                    جاري قراءة واستخراج البيانات من الهوية...
+                                    {tr('جاري قراءة واستخراج البيانات من الهوية...')}
                                 </div>
                             )}
 
@@ -633,8 +647,9 @@ const TenantFormPage: React.FC = () => {
                                         type="button"
                                         onClick={() => setOcrMessage(null)}
                                         className="text-slate-400 hover:text-slate-600 text-sm px-1"
+                                        aria-label={tr('إغلاق')}
                                     >
-                                        ✕
+                                        <Icon name="xCircle" className="w-4 h-4" />
                                     </button>
                                 </div>
                             )}
@@ -644,7 +659,7 @@ const TenantFormPage: React.FC = () => {
 
                 {/* Name */}
                 <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t('tenantForm.name')}</label>
+                    <label htmlFor="name" className="field-label">{t('tenantForm.name')}</label>
                     <input
                         type="text"
                         id="name"
@@ -652,8 +667,8 @@ const TenantFormPage: React.FC = () => {
                         value={tenant.name}
                         onChange={handleInputChange}
                         required
-                        placeholder="الاسم الكامل للمستأجر"
-                        className="w-full p-2.5 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                        placeholder={tr('الاسم الكامل للمستأجر')}
+                        className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 font-medium"
                     />
                 </div>
 
@@ -670,8 +685,8 @@ const TenantFormPage: React.FC = () => {
                             required
                             maxLength={10}
                             inputMode="numeric"
-                            placeholder="10 أرقام (هوية / إقامة)"
-                            className="w-full p-2.5 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                            placeholder={tr('10 أرقام (هوية / إقامة)')}
+                            className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 text-sm font-medium"
                         />
                     </div>
                     <div>
@@ -683,8 +698,8 @@ const TenantFormPage: React.FC = () => {
                             value={tenant.nationality}
                             onChange={handleInputChange}
                             required
-                            placeholder="الجنسية"
-                            className="w-full p-2.5 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                            placeholder={tr('الجنسية')}
+                            className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 text-sm font-medium"
                         />
                     </div>
                 </div>
@@ -722,7 +737,7 @@ const TenantFormPage: React.FC = () => {
                                 maxLength={10}
                                 inputMode="numeric"
                                 placeholder="05xxxxxxxx"
-                                className="w-full p-2.5 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                                className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 text-sm"
                             />
                         </div>
                     </div>
@@ -736,8 +751,8 @@ const TenantFormPage: React.FC = () => {
                             onChange={handleInputChange}
                             maxLength={11}
                             inputMode="numeric"
-                            placeholder="اختياري"
-                            className="w-full p-2.5 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                            placeholder={tr('اختياري')}
+                            className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 text-sm"
                         />
                     </div>
                 </div>
@@ -752,8 +767,8 @@ const TenantFormPage: React.FC = () => {
                             name="city"
                             value={tenant.city || ''}
                             onChange={handleInputChange}
-                            placeholder="المدينة"
-                            className="w-full p-2.5 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                            placeholder={tr('المدينة')}
+                            className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 text-sm"
                         />
                     </div>
                     <div>
@@ -764,8 +779,8 @@ const TenantFormPage: React.FC = () => {
                             name="district"
                             value={tenant.district || ''}
                             onChange={handleInputChange}
-                            placeholder="الحي"
-                            className="w-full p-2.5 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                            placeholder={tr('الحي')}
+                            className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 text-sm"
                         />
                     </div>
                 </div>
@@ -780,7 +795,7 @@ const TenantFormPage: React.FC = () => {
                                     if (isEditing && !isFlatNoUnlocked) return;
                                     setShowUnitModal(true);
                                 }}
-                                className={`w-full p-2.5 px-3 border border-slate-300 dark:border-slate-600 rounded-xl text-slate-900 dark:text-slate-200 cursor-pointer flex items-center justify-between gap-2 ${isEditing && !isFlatNoUnlocked ? 'bg-slate-200 dark:bg-slate-600 cursor-not-allowed' : 'bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600/70 transition-colors'}`}
+                                className={`w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl text-slate-900 dark:text-slate-200 cursor-pointer flex items-center justify-between gap-2 ${isEditing && !isFlatNoUnlocked ? 'bg-slate-100 dark:bg-slate-800 cursor-not-allowed' : 'bg-slate-50 dark:bg-slate-950/60 hover:bg-white dark:hover:bg-slate-900 transition-colors'}`}
                             >
                                 <span className="text-sm font-bold whitespace-nowrap">{cleanFlatNo(tenant.flatNo) || t('buildingPage.availableUnitsNumbers')}</span>
                                 {(!isEditing || isFlatNoUnlocked) && (
@@ -792,7 +807,7 @@ const TenantFormPage: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={() => setIsUnlockModalOpen(true)}
-                                className="bg-slate-200 dark:bg-slate-700 p-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600"
+                                className="bg-slate-100 dark:bg-slate-800 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
@@ -802,19 +817,18 @@ const TenantFormPage: React.FC = () => {
                     </div>
                 </div>
 
+                </section>
+
                 {/* Contract Details (Hidden by default in Edit mode only) */}
                 {(showContractInfo || !isEditing) && (
-                    <>
-                        <div className="pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                            <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 mb-3 flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                                تفاصيل العقد والمدة
-                            </h3>
+                    <section className="surface p-4 md:p-5 space-y-5 animate-fade-in">
+                        <div>
+                            <div className="mb-4"><SectionTitle icon="clipboard" title={tr('تفاصيل العقد والمدة')} /></div>
 
                             {/* Contract No & Duration Mode (Compact & Small) */}
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label htmlFor="contractNo" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{t('tenantForm.contractNo')}</label>
+                                    <label htmlFor="contractNo" className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">{t('tenantForm.contractNo')}</label>
                                     <input
                                         type="text"
                                         id="contractNo"
@@ -823,8 +837,8 @@ const TenantFormPage: React.FC = () => {
                                         onChange={handleInputChange}
                                         maxLength={11}
                                         inputMode="numeric"
-                                        placeholder="رقم العقد"
-                                        className="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                                        placeholder={tr('رقم العقد')}
+                                        className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 text-sm font-medium"
                                     />
                                 </div>
 
@@ -832,7 +846,7 @@ const TenantFormPage: React.FC = () => {
                                 <div>
                                     <div className="flex items-center justify-between mb-1">
                                         <label htmlFor="duration" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                                            مدة العقد
+                                            {tr('مدة العقد')}
                                         </label>
                                         <div className="flex bg-slate-200 dark:bg-slate-700 p-0.5 rounded-lg text-[10px] font-bold">
                                             <button
@@ -840,22 +854,22 @@ const TenantFormPage: React.FC = () => {
                                                 onClick={() => handleDurationUnitChange('years')}
                                                 className={`px-1.5 py-0.5 rounded transition-all ${
                                                     tenant.durationUnit === 'years'
-                                                        ? 'bg-blue-600 text-white shadow-xs font-extrabold'
+                                                        ? 'bg-slate-950 dark:bg-white dark:text-slate-950 text-white shadow-xs font-extrabold'
                                                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                                                 }`}
                                             >
-                                                سنوي
+                                                {tr('سنوي')}
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => handleDurationUnitChange('months')}
                                                 className={`px-1.5 py-0.5 rounded transition-all ${
                                                     tenant.durationUnit === 'months'
-                                                        ? 'bg-blue-600 text-white shadow-xs font-extrabold'
+                                                        ? 'bg-slate-950 dark:bg-white dark:text-slate-950 text-white shadow-xs font-extrabold'
                                                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                                                 }`}
                                             >
-                                                شهري
+                                                {tr('شهري')}
                                             </button>
                                         </div>
                                     </div>
@@ -875,11 +889,11 @@ const TenantFormPage: React.FC = () => {
                                             inputMode="numeric"
                                             maxLength={2}
                                             placeholder={tenant.durationUnit === 'months' ? "1 - 24" : "1 - 10"}
-                                            className="w-full p-2 ps-14 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-sm text-center"
+                                            className="w-full px-3.5 py-2.5 ps-14 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 font-bold text-sm text-center"
                                         />
                                         <div className="absolute inset-y-0 start-0 flex items-center ps-2 pointer-events-none">
-                                            <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-100/70 dark:bg-blue-900/40 px-1.5 py-0.5 rounded-md border border-blue-200 dark:border-blue-800/40">
-                                                {tenant.durationUnit === 'months' ? 'أشهر' : 'سنوات'}
+                                            <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-100/70 dark:bg-blue-900/40 px-1.5 py-0.5 rounded-lg border border-blue-200 dark:border-blue-800/40">
+                                                {tenant.durationUnit === 'months' ? tr('أشهر') : tr('سنوات')}
                                             </span>
                                         </div>
                                     </div>
@@ -899,7 +913,7 @@ const TenantFormPage: React.FC = () => {
                                     </div>
                                     <div
                                         onClick={() => setShowDatePicker(true)}
-                                        className="w-full p-2.5 text-left ps-10 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 cursor-pointer text-sm font-semibold hover:border-blue-500 transition-colors"
+                                        className="w-full px-4 py-3 text-left ps-10 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 cursor-pointer text-sm font-semibold hover:border-blue-500 transition-colors"
                                         style={{ fontFamily: 'Inter, sans-serif' }}
                                     >
                                         {formatDateForDisplayPadded(tenant.startDate, '', '/')}
@@ -913,7 +927,7 @@ const TenantFormPage: React.FC = () => {
                                     id="endDate"
                                     value={formatDateForDisplayPadded(endDate)}
                                     disabled
-                                    className="w-full p-2.5 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-200/80 dark:bg-slate-600/80 text-slate-900 dark:text-slate-200 text-sm font-semibold"
+                                    className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-200/80 dark:bg-slate-600/80 text-slate-900 dark:text-slate-200 text-sm font-semibold"
                                     style={{ direction: 'ltr', fontFamily: 'Inter, sans-serif' }}
                                 />
                             </div>
@@ -923,7 +937,7 @@ const TenantFormPage: React.FC = () => {
                         <div className="space-y-3 pt-2">
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label htmlFor="amount" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{t('tenantForm.amount')}</label>
+                                    <label htmlFor="amount" className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">{t('tenantForm.amount')}</label>
                                     <input
                                         type="text"
                                         id="amount"
@@ -932,8 +946,8 @@ const TenantFormPage: React.FC = () => {
                                         onChange={handleInputChange}
                                         min={1}
                                         inputMode="numeric"
-                                        placeholder="إجمالي الإيجار"
-                                        className="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-bold"
+                                        placeholder={tr('إجمالي الإيجار')}
+                                        className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 text-sm font-bold"
                                     />
                                 </div>
                                 <div>
@@ -943,7 +957,7 @@ const TenantFormPage: React.FC = () => {
                                         </label>
                                         {tenant.paymentFrequency !== 'custom' && (
                                             <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">
-                                                🔒 مقفل
+                                                {tr('🔒 مقفل')}
                                             </span>
                                         )}
                                     </div>
@@ -957,20 +971,20 @@ const TenantFormPage: React.FC = () => {
                                         disabled={tenant.paymentFrequency !== 'custom'}
                                         min={1}
                                         inputMode="numeric"
-                                        className={`w-full p-2 border rounded-xl text-sm font-bold text-center transition-colors ${
+                                        className={`w-full p-2 border rounded-2xl text-sm font-bold text-center transition-colors ${
                                             tenant.paymentFrequency !== 'custom'
                                                 ? 'border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed select-none'
-                                                : 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500'
+                                                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500'
                                         }`}
-                                        title={tenant.paymentFrequency !== 'custom' ? 'العدد محسوب تلقائياً حسب نوع التوزيع. اختر "مخصص" للكتابة اليدوية' : 'أدخل عدد الدفعات يدوياً'}
+                                        title={tenant.paymentFrequency !== 'custom' ? tr('العدد محسوب تلقائياً حسب نوع التوزيع. اختر "مخصص" للكتابة اليدوية') : tr('أدخل عدد الدفعات يدوياً')}
                                     />
                                 </div>
                             </div>
 
                             {/* Payment Frequency: Dropdown (منسدلة) & Small Buttons (صغيرة) */}
                             <div>
-                                <label htmlFor="paymentFrequency" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                    توزيع الدفعات (اختياري):
+                                <label htmlFor="paymentFrequency" className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+                                    {tr('توزيع الدفعات (اختياري):')}
                                 </label>
                                 
                                 {/* Dropdown / قائمة منسدلة */}
@@ -979,13 +993,13 @@ const TenantFormPage: React.FC = () => {
                                         id="paymentFrequency"
                                         value={tenant.paymentFrequency || 'annual'}
                                         onChange={(e) => handlePaymentFrequencyChange(e.target.value)}
-                                        className="w-full p-2 px-3 pe-8 border border-slate-300 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 text-xs md:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer"
+                                        className="w-full px-3.5 py-2.5 px-3 pe-8 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 text-xs md:text-sm font-bold focus:outline-none focus:ring-4 focus:ring-blue-500/15 appearance-none cursor-pointer"
                                     >
-                                        <option value="monthly">شهري (كل شهر دفعة)</option>
-                                        <option value="quarterly">ربع سنوي (كل 3 أشهر)</option>
-                                        <option value="semi-annual">نصف سنوي (كل 6 أشهر)</option>
-                                        <option value="annual">سنوي (دفعة سنوية)</option>
-                                        <option value="custom">مخصص (إدخال يدوي لعدد الدفعات)</option>
+                                        <option value="monthly">{tr('شهري (كل شهر دفعة)')}</option>
+                                        <option value="quarterly">{tr('ربع سنوي (كل 3 أشهر)')}</option>
+                                        <option value="semi-annual">{tr('نصف سنوي (كل 6 أشهر)')}</option>
+                                        <option value="annual">{tr('سنوي (دفعة سنوية)')}</option>
+                                        <option value="custom">{tr('مخصص (إدخال يدوي لعدد الدفعات)')}</option>
                                     </select>
                                     <div className="absolute inset-y-0 end-0 flex items-center pe-2.5 pointer-events-none text-slate-500">
                                         <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">
@@ -997,11 +1011,11 @@ const TenantFormPage: React.FC = () => {
                                 {/* Small Buttons / أزرار صغيرة */}
                                 <div className="flex gap-1 mt-2">
                                     {[
-                                        { key: 'monthly', label: 'شهري' },
-                                        { key: 'quarterly', label: 'ربع سنوي' },
-                                        { key: 'semi-annual', label: 'نصف سنوي' },
-                                        { key: 'annual', label: 'سنوي' },
-                                        { key: 'custom', label: 'مخصص' }
+                                        { key: 'monthly', label: tr('شهري') },
+                                        { key: 'quarterly', label: tr('ربع سنوي') },
+                                        { key: 'semi-annual', label: tr('نصف سنوي') },
+                                        { key: 'annual', label: tr('سنوي') },
+                                        { key: 'custom', label: tr('مخصص') }
                                     ].map(item => {
                                         const isSelected = tenant.paymentFrequency === item.key;
                                         return (
@@ -1011,7 +1025,7 @@ const TenantFormPage: React.FC = () => {
                                                 onClick={() => handlePaymentFrequencyChange(item.key)}
                                                 className={`flex-auto py-1.5 px-1.5 rounded-lg border text-[11px] font-bold whitespace-nowrap transition-all ${
                                                     isSelected
-                                                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                                                        ? 'bg-slate-950 dark:bg-white dark:text-slate-950 text-white border-blue-600 shadow-xs'
                                                         : 'bg-slate-50 dark:bg-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300'
                                                 }`}
                                             >
@@ -1032,7 +1046,7 @@ const TenantFormPage: React.FC = () => {
                                 >
                                     <div className="flex items-center gap-2">
                                         <span className="font-bold text-sm text-slate-800 dark:text-slate-200">
-                                            {t('tenantForm.paymentSchedule')} ({paymentSchedule.length} دفعة)
+                                            {t('tenantForm.paymentSchedule')} ({paymentSchedule.length} {tr('دفعة')})
                                         </span>
                                     </div>
                                     <svg
@@ -1062,12 +1076,12 @@ const TenantFormPage: React.FC = () => {
                                 )}
                             </div>
                         )}
-                    </>
+                    </section>
                 )}
 
-                <div className="flex justify-end pt-2">
-                    <button type="submit" disabled={isSaving} className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold px-6 py-3.5 rounded-2xl shadow-lg shadow-blue-500/30 transition-all duration-300 transform hover:-translate-y-0.5 active:scale-95 disabled:opacity-60 disabled:cursor-wait">
-                        {isSaving ? 'جاري الحفظ...' : t('tenantForm.save')}
+                <div className="sticky bottom-3 z-30 pt-2">
+                    <button type="submit" disabled={isSaving} className="btn-primary w-full py-4 rounded-2xl text-base shadow-lift disabled:opacity-60">
+                        {isSaving ? tr('جاري الحفظ...') : t('tenantForm.save')}
                     </button>
                 </div>
             </form>
@@ -1076,28 +1090,28 @@ const TenantFormPage: React.FC = () => {
             <Modal
                 isOpen={isPhotoPreviewOpen}
                 onClose={() => setIsPhotoPreviewOpen(false)}
-                title="معاينة صورة الهوية / الإقامة"
+                title={tr('معاينة صورة الهوية / الإقامة')}
             >
                 <div className="space-y-4 text-center">
                     {tenant.idPhoto ? (
                         <div className="max-h-[70vh] overflow-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 p-2 flex items-center justify-center">
                             <img
                                 src={photoPreview || undefined}
-                                alt="هوية المستأجر مكبرة"
+                                alt={tr('هوية المستأجر مكبرة')}
                                 className="max-w-full max-h-[65vh] object-contain rounded-lg shadow-sm"
                             />
                         </div>
                     ) : (
-                        <p className="text-slate-500 text-sm">لا توجد صورة محددة</p>
+                        <p className="text-slate-500 text-sm">{tr('لا توجد صورة محددة')}</p>
                     )}
 
                     <div className="flex justify-center gap-3">
                         <button
                             type="button"
                             onClick={() => setIsPhotoPreviewOpen(false)}
-                            className="bg-blue-600 text-white font-bold px-6 py-2.5 rounded-xl hover:bg-blue-700 transition-colors shadow-md text-sm"
+                            className="bg-slate-950 dark:bg-white dark:text-slate-950 text-white font-bold px-6 py-2.5 rounded-xl hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors shadow-soft text-sm"
                         >
-                            إغلاق
+                            {tr('إغلاق')}
                         </button>
                     </div>
                 </div>
@@ -1112,7 +1126,7 @@ const TenantFormPage: React.FC = () => {
                 <div className="flex flex-col items-center justify-center p-4">
                     <button
                         onClick={handleSuccessModalClose}
-                        className="w-full max-w-xs bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold px-6 py-3 rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all shadow-md active:scale-95"
+                        className="w-full max-w-xs bg-slate-950 dark:bg-white dark:text-slate-950 text-white font-bold px-6 py-3 rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all shadow-soft active:scale-95"
                     >
                         OK
                     </button>
@@ -1137,12 +1151,12 @@ const TenantFormPage: React.FC = () => {
                                 onChange={e => setUnlockPassword(e.target.value)}
                                 required
                                 placeholder={t('buildingPage.secretCode')}
-                                className="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-md bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-red-500 focus:border-red-500"
                             />
                         </div>
                         <div className="flex justify-end gap-4 mt-4">
-                            <button type="button" onClick={() => setIsUnlockModalOpen(false)} className="bg-slate-300 dark:bg-slate-600 text-slate-800 dark:text-slate-200 px-4 py-2 rounded-md">{t('addBuildingModal.cancel')}</button>
-                            <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-md">{t('addBuildingModal.save')}</button>
+                            <button type="button" onClick={() => setIsUnlockModalOpen(false)} className="btn-soft px-5 py-2.5 rounded-xl">{t('addBuildingModal.cancel')}</button>
+                            <button type="submit" className="btn-primary px-5 py-2.5 rounded-xl">{t('addBuildingModal.save')}</button>
                         </div>
                     </div>
                 </form>

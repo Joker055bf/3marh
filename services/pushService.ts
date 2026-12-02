@@ -6,6 +6,7 @@
 // finds late payments and sends one notification to every stored device of that owner.
 
 import { getMessaging, getToken, deleteToken, isSupported } from 'firebase/messaging';
+import { tr } from '../utils/tr';
 import { doc, setDoc, deleteDoc } from 'firebase/firestore';
 import { app, db, isEmulatorMode } from './firebase';
 import { User } from '../types';
@@ -108,7 +109,9 @@ export const disablePush = async (user: User | null): Promise<void> => {
 };
 
 /** Arabic explanation for statuses where the button cannot turn notifications on. */
-export const pushStatusMessage = (status: PushStatus): string => {
+export const pushStatusMessage = (status: PushStatus): string => tr(pushStatusMessageAr(status));
+
+const pushStatusMessageAr = (status: PushStatus): string => {
   switch (status) {
     case 'ios-needs-install': return 'على الآيفون: افتح الموقع في Safari ← زر المشاركة ← "إضافة إلى الشاشة الرئيسية"، ثم افتح التطبيق من الشاشة الرئيسية وفعّل الإشعارات.';
     case 'denied': return 'الإشعارات محظورة لهذا الموقع. فعّلها من إعدادات المتصفح (أيقونة القفل بجانب الرابط) ثم حاول مرة أخرى.';

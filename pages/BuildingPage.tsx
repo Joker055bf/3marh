@@ -423,6 +423,17 @@ const BuildingPage: React.FC = () => {
     setIsSharingAll(false);
   };
 
+  // For a tenant renewed early: when the current (old) contract ends and when the renewed one starts.
+  const getEarlyRenewal = (tenant: Tenant): { oldEnd: string; newStart: string } | null => {
+    const today = getTodayUtc();
+    const start = parseDate(tenant.startDate);
+    if (!start || start.getTime() <= today.getTime() || tenant.terminationDate) return null;
+    if (!isInRenewedContract(tenant, today)) return null;
+    const previous = tenant.history![tenant.history!.length - 1];
+    const oldEnd = previous.terminationDate || calculateEndDate(previous.startDate, Number(previous.duration), previous.durationUnit);
+    return { oldEnd, newStart: tenant.startDate };
+  };
+
   const filteredTenants = useMemo(() => {
     const now = new Date();
     const todayUtc = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
@@ -443,11 +454,14 @@ const BuildingPage: React.FC = () => {
         isActive = effectiveEndDate.getTime() >= todayUtc.getTime();
       }
 
-      const isFuture = startDate.getTime() > todayUtc.getTime() && !isInRenewedContract(tenant, todayUtc);
+      // A contract renewed before the old one ended starts later but the tenant is still current:
+      // list them under both active and inactive (the card says why).
+      const startsLater = startDate.getTime() > todayUtc.getTime();
+      const isFuture = startsLater && !isInRenewedContract(tenant, todayUtc);
       const isPast = !isActive && !isFuture;
 
       if (filter === 'active') return isActive && !isFuture && !hasBeenTerminated;
-      if (filter === 'inactive') return isFuture && !hasBeenTerminated;
+      if (filter === 'inactive') return startsLater && !hasBeenTerminated;
       if (filter === 'expired') return isPast && !hasBeenTerminated;
       if (filter === 'terminated') return hasBeenTerminated;
       return false;
@@ -597,6 +611,21 @@ const BuildingPage: React.FC = () => {
                       <div className="min-w-0">
                         <h3 className="font-display text-base font-bold text-slate-950 dark:text-white truncate">{tenant.name}</h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">{t('tenantsPage.flatNo')}: {getDisplayFlatNo(tenant)}</p>
+                        {(() => {
+                          const renewal = getEarlyRenewal(tenant);
+                          if (!renewal) return null;
+                          return filter === 'inactive' ? (
+                            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full tile-mint px-2.5 py-1 text-[11px] font-bold">
+                              <Icon name="checkCircle" className="w-3.5 h-3.5" />
+                              {tr('عنده عقد نشط حالياً حتى')} <span className="font-inter">{formatDateForUi(renewal.oldEnd, '', '-')}</span>
+                            </p>
+                          ) : (
+                            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full tile-lilac px-2.5 py-1 text-[11px] font-bold">
+                              <Icon name="calendar" className="w-3.5 h-3.5" />
+                              {tr('عقد مجدد يبدأ')} <span className="font-inter">{formatDateForUi(renewal.newStart, '', '-')}</span>
+                            </p>
+                          );
+                        })()}
                         {!isExpanded && <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{t('tenantsPage.doubleTapHint')}</p>}
                       </div>
                     </div>

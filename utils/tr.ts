@@ -334,6 +334,8 @@ const EN: Record<string, string> = {
   'تعذر تفعيل الإشعارات، حاول مرة أخرى': "Couldn't turn on notifications, please try again",
   'العودة للتقويم': 'Back to calendar',
   'تعيين': 'Set',
+  'عنده عقد نشط حالياً حتى': 'Has an active contract until',
+  'عقد مجدد يبدأ': 'Renewed contract starts',
   'استعلام المستأجرين الحاليين': 'Current tenants inquiry',
   'استعلام المستأجرين السابقين': 'Previous tenants inquiry',
   'عدد الدفعات:': 'Payments:',

@@ -12,6 +12,7 @@ export const DB_KEYS = {
   TENANTS: 'tenants',
   PAYMENTS: 'payments',
   EXPENSES: 'expenses',
+  DEPOSITS: 'deposits',
   NOTES: 'notes',
   LANDLORD_NAME: 'landlord_name',
   DELETE_PASSWORD: 'delete_password',

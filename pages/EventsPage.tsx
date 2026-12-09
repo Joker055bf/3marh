@@ -17,6 +17,8 @@ const TYPE_LABELS: Record<string, { label: string; color: string; icon: IconName
   payment_unpaid:    { label: 'إلغاء دفع', color: 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-400', icon: 'undo' },
   expense_added:     { label: 'مصروف مضاف', color: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-400', icon: 'receipt' },
   expense_deleted:   { label: 'حذف مصروف', color: 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-400', icon: 'trash' },
+  deposit_added:     { label: 'إيداع مضاف', color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400', icon: 'cash' },
+  deposit_deleted:   { label: 'حذف إيداع', color: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-400', icon: 'trash' },
   worker_action:     { label: 'فعل عامل', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400', icon: 'user' },
 };
 

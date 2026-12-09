@@ -59,6 +59,7 @@ const AppRoutes: React.FC = () => {
       <Route path="/:buildingName/tenants/:flatNo/payments" element={<PaymentsPage />} />
       <Route path="/:buildingName/rentals" element={<RentalsReportPage />} />
       <Route path="/:buildingName/expenses" element={<ExpensesPage />} />
+      <Route path="/:buildingName/deposits" element={<ExpensesPage kind="deposits" />} />
       <Route path="/:buildingName/notes" element={<NotesPage />} />
       <Route path="/worker-management" element={<WorkerManagementPage />} />
       <Route path="/events" element={<EventsPage />} />

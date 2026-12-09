@@ -789,6 +789,14 @@ const BuildingPage: React.FC = () => {
               <span className="flex-1 font-bold text-slate-800 dark:text-slate-100 text-base">{tr('المصروفات')}</span>
             </Link>
           )}
+          {canViewExpenses && (
+            <Link to={`/${buildingName}/deposits`} className="card-hover flex items-center gap-4 p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl hover:bg-white dark:hover:bg-slate-700/70 border border-slate-200/70 dark:border-slate-700">
+              <div className="flex-none p-3 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">
+                <Icon name="cash" className="w-6 h-6" />
+              </div>
+              <span className="flex-1 font-bold text-slate-800 dark:text-slate-100 text-base">{tr('الإيداعات')}</span>
+            </Link>
+          )}
           <Link to={`/${buildingName}/notes`} className="card-hover flex items-center gap-4 p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl hover:bg-white dark:hover:bg-slate-700/70 border border-slate-200/70 dark:border-slate-700">
             <div className="flex-none p-3 rounded-2xl bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
               <Icon name="note" className="w-6 h-6" />

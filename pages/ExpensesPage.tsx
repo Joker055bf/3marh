@@ -5,7 +5,7 @@ import { useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Header from '../components/Header';
 import Modal from '../components/Modal';
-import { getExpenses, addExpense, deleteExpense } from '../services/dbService';
+import { getExpenses, addExpense, deleteExpense, getDeposits, addDeposit, deleteDeposit } from '../services/dbService';
 import { Expense } from '../types';
 import { useTranslation } from '../hooks/useTranslation';
 import { formatDateForInput, formatDateForDisplay, formatDateForUi, formatDateForDisplayPadded, parseDate } from '../utils/dateUtils';
@@ -22,10 +22,19 @@ import { usePermissions } from '../hooks/usePermissions';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
-const ExpensesPage: React.FC = () => {
+// The same page lists expenses (money spent) or deposits (money deposited).
+const KINDS = {
+    expenses: { get: getExpenses, add: addExpense, remove: deleteExpense, text: 'expensesPage', reportTitle: 'printableReport.expensesReportTitle', listTitle: 'المصروفات', icon: 'receipt', tile: 'tile-peach' },
+    deposits: { get: getDeposits, add: addDeposit, remove: deleteDeposit, text: 'depositsPage', reportTitle: 'printableReport.depositsReportTitle', listTitle: 'الإيداعات', icon: 'cash', tile: 'tile-mint' },
+} as const;
+
+const ExpensesPage: React.FC<{ kind?: keyof typeof KINDS }> = ({ kind = 'expenses' }) => {
+    const K = KINDS[kind];
     const { buildingName } = useParams<{ buildingName: string }>();
     const decodedBuildingName = buildingName ? decodeURIComponent(buildingName) : '';
-    const { t } = useTranslation();
+    const { t: translate } = useTranslation();
+    // expensesPage.* keys read from depositsPage.* on the deposits page.
+    const t = (key: string) => translate(key.startsWith('expensesPage.') ? `${K.text}.${key.slice('expensesPage.'.length)}` : key);
     const { isOwner, can, canAccessBuilding } = usePermissions();
     const canViewExpenses = can('canViewExpenses');
 
@@ -57,7 +66,7 @@ const ExpensesPage: React.FC = () => {
     }, [isShareFallbackOpen, shareableFile]);
 
     useEffect(() => {
-        const allExpenses = getExpenses(decodedBuildingName);
+        const allExpenses = K.get(decodedBuildingName);
 
         const from = parseDate(fromDate);
         const to = parseDate(toDate);
@@ -73,14 +82,14 @@ const ExpensesPage: React.FC = () => {
         });
 
         setExpenses(filteredExpenses);
-    }, [decodedBuildingName, forceUpdate, fromDate, toDate]);
+    }, [decodedBuildingName, forceUpdate, fromDate, toDate, kind]);
 
     const handleAddExpense = () => {
         if (!newExpense.amount || !newExpense.note.trim() || !newExpense.date || !(Number(newExpense.amount) > 0)) {
             alert(t('expensesPage.fillAllFields'));
             return;
         }
-        addExpense({ building: decodedBuildingName, amount: Number(newExpense.amount), note: newExpense.note, date: newExpense.date });
+        K.add({ building: decodedBuildingName, amount: Number(newExpense.amount), note: newExpense.note, date: newExpense.date });
         setIsModalOpen(false);
         setNewExpense({ amount: '', note: '', date: formatDateForInput(new Date()) });
         setForceUpdate(f => f + 1);
@@ -99,7 +108,7 @@ const ExpensesPage: React.FC = () => {
 
     const handleConfirmDelete = () => {
         if (expenseToDelete) {
-            deleteExpense(expenseToDelete.id);
+            K.remove(expenseToDelete.id);
             setIsDeleteModalOpen(false);
             setExpenseToDelete(null);
             setForceUpdate(f => f + 1);
@@ -144,7 +153,7 @@ const ExpensesPage: React.FC = () => {
             <SettingsProvider>
                 <PrintableReport
                     buildingName={decodedBuildingName}
-                    reportTitle={t('printableReport.expensesReportTitle')}
+                    reportTitle={t(K.reportTitle)}
                     subtitle={`${t('expensesPage.from')} ${formatDateForUi(fromDate, '', '-')} ${t('expensesPage.to')} ${formatDateForUi(toDate, '', '-')}`}
                 >
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '1rem' }}>
@@ -244,13 +253,18 @@ const ExpensesPage: React.FC = () => {
 
             {/* Total + filter + actions */}
             <section className="surface p-4 mb-5 animate-fade-in">
-                <div className="tile-peach rounded-[1.4rem] p-4 mb-4 flex items-center justify-between gap-3">
+                <div className={`${K.tile} rounded-[1.4rem] p-4 mb-4 flex items-center justify-between gap-3`}>
                     <div>
                         <p className="text-xs font-bold opacity-75">{t('expensesPage.total')}</p>
-                        <p className="font-display text-3xl font-bold mt-1 font-inter">{totalExpenses.toFixed(2)}</p>
+                        {/* The total only means something for a chosen period, so it shows once both dates are set. */}
+                        {fromDate && toDate ? (
+                            <p className="font-display text-3xl font-bold mt-1 font-inter animate-fade-in">{totalExpenses.toFixed(2)}</p>
+                        ) : (
+                            <p className="text-sm font-bold mt-2 opacity-75">{tr('حدد التاريخ من وإلى لعرض المبلغ')}</p>
+                        )}
                     </div>
                     <span className="flex-none h-12 w-12 rounded-2xl bg-white/60 dark:bg-white/10 flex items-center justify-center">
-                        <Icon name="receipt" className="w-6 h-6" />
+                        <Icon name={K.icon} className="w-6 h-6" />
                     </span>
                 </div>
 
@@ -296,14 +310,14 @@ const ExpensesPage: React.FC = () => {
             {expenses.length > 0 ? (
                 <>
                     <div className="flex items-center justify-between mb-3 px-1">
-                        <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">{tr('المصروفات')}</h2>
+                        <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">{tr(K.listTitle)}</h2>
                         <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full px-3 py-1">{expenses.length}</span>
                     </div>
                     <div className="surface divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden stagger">
                         {expenses.map((expense) => (
                             <div key={expense.id} className="flex items-center gap-3 p-4">
-                                <span className="flex-none h-11 w-11 rounded-2xl tile-peach flex items-center justify-center">
-                                    <Icon name="receipt" className="w-5 h-5" />
+                                <span className={`flex-none h-11 w-11 rounded-2xl ${K.tile} flex items-center justify-center`}>
+                                    <Icon name={K.icon} className="w-5 h-5" />
                                 </span>
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-bold text-slate-950 dark:text-white truncate">{expense.note || '—'}</p>
@@ -325,7 +339,7 @@ const ExpensesPage: React.FC = () => {
                     </div>
                 </>
             ) : (
-                <EmptyState icon="receipt" text={t('expensesPage.noExpenses')}>
+                <EmptyState icon={K.icon} text={t('expensesPage.noExpenses')}>
                     {isOwner && (
                         <button onClick={() => setIsModalOpen(true)} className="btn-primary mt-5 rounded-full text-sm">
                             <Icon name="plus" className="w-5 h-5" />
@@ -336,37 +350,68 @@ const ExpensesPage: React.FC = () => {
             )}
 
             <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={t('expensesPage.addModalTitle')}>
-                <div className="space-y-4">
+                <form
+                    className="space-y-5"
+                    onSubmit={e => { e.preventDefault(); handleAddExpense(); }}
+                >
+                    {/* Amount: the main thing, big and centred */}
+                    <label className={`block ${K.tile} rounded-[1.4rem] px-4 pt-3 pb-4 text-center cursor-text ring-current/25 focus-within:ring-2 transition-shadow`}>
+                        <span className="block text-xs font-bold opacity-75">{t('expensesPage.amount')}</span>
+                        <input
+                            type="number"
+                            inputMode="decimal"
+                            min="0"
+                            step="any"
+                            autoFocus
+                            placeholder="0.00"
+                            value={newExpense.amount}
+                            onChange={e => setNewExpense(p => ({ ...p, amount: e.target.value }))}
+                            dir="ltr"
+                            className="mt-1 w-full bg-transparent focus:outline-none focus-visible:outline-none text-center font-display font-inter text-4xl font-bold outline-none placeholder:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                        />
+                    </label>
+
                     <div>
-                        <label className="field-label">{t('expensesPage.date')}</label>
-                        <div className="relative" style={{ direction: 'ltr' }}>
-                            <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none z-10">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-slate-400">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0h18" />
-                                </svg>
-                            </div>
-                            <div
-                                onClick={() => setShowDatePicker(true)}
-                                className="w-full px-3.5 py-2.5 text-left ps-10 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 cursor-pointer"
-                                style={{ fontFamily: 'Inter, sans-serif' }}
-                            >
-                                {formatDateForDisplayPadded(newExpense.date, '', '/')}
-                            </div>
-                        </div>
+                        <label htmlFor="money-note" className="field-label">{t('expensesPage.note')}</label>
+                        <input
+                            id="money-note"
+                            type="text"
+                            value={newExpense.note}
+                            onChange={e => setNewExpense(p => ({ ...p, note: e.target.value }))}
+                            placeholder={kind === 'deposits' ? tr('مثال: إيداع إيجارات الشهر في البنك') : tr('مثال: صيانة مكيف الوحدة 3')}
+                            className="field"
+                        />
                     </div>
+
                     <div>
-                        <label className="field-label">{t('expensesPage.note')}</label>
-                        <input type="text" value={newExpense.note} onChange={e => setNewExpense(p => ({ ...p, note: e.target.value }))} className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200" />
+                        <span className="field-label">{t('expensesPage.date')}</span>
+                        {(() => {
+                            const today = formatDateForInput(new Date());
+                            const y = new Date(); y.setDate(y.getDate() - 1);
+                            const yesterday = formatDateForInput(y);
+                            const isOther = newExpense.date !== today && newExpense.date !== yesterday;
+                            const chip = (active: boolean) => `flex-1 rounded-2xl py-2.5 text-sm font-bold transition-colors ${active ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'}`;
+                            return (
+                                <div className="flex gap-2">
+                                    <button type="button" aria-pressed={newExpense.date === today} onClick={() => setNewExpense(p => ({ ...p, date: today }))} className={chip(newExpense.date === today)}>{tr('اليوم')}</button>
+                                    <button type="button" aria-pressed={newExpense.date === yesterday} onClick={() => setNewExpense(p => ({ ...p, date: yesterday }))} className={chip(newExpense.date === yesterday)}>{tr('أمس')}</button>
+                                    <button type="button" aria-pressed={isOther} onClick={() => setShowDatePicker(true)} className={`${chip(isOther)} inline-flex items-center justify-center gap-1.5`}>
+                                        <Icon name="calendar" className="w-4 h-4" />
+                                        {isOther ? <span dir="ltr" className="font-inter">{formatDateForDisplayPadded(newExpense.date, '', '/')}</span> : tr('تاريخ آخر')}
+                                    </button>
+                                </div>
+                            );
+                        })()}
                     </div>
-                    <div>
-                        <label className="field-label">{t('expensesPage.amount')}</label>
-                        <input type="number" value={newExpense.amount} onChange={e => setNewExpense(p => ({ ...p, amount: e.target.value }))} className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200" />
+
+                    <div className="flex flex-col gap-2 pt-1">
+                        <button type="submit" className="btn-primary w-full py-3.5 rounded-2xl">
+                            <Icon name="plus" className="w-5 h-5" />
+                            {t('expensesPage.add')}
+                        </button>
+                        <button type="button" onClick={() => setIsModalOpen(false)} className="w-full py-2.5 text-sm font-bold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">{t('expensesPage.cancel')}</button>
                     </div>
-                    <div className="flex justify-end gap-3">
-                        <button onClick={() => setIsModalOpen(false)} className="btn-soft px-5 py-2.5">{t('expensesPage.cancel')}</button>
-                        <button onClick={handleAddExpense} className="btn-primary px-6 py-2.5">{t('expensesPage.add')}</button>
-                    </div>
-                </div>
+                </form>
             </Modal>
 
             <Modal

@@ -33,7 +33,7 @@ const PERM_GROUPS = [
     perms: [
       { key: 'canViewPayments' as keyof WorkerPermissions, label: 'رؤية المدفوعات فقط' },
       { key: 'canViewReports' as keyof WorkerPermissions, label: 'رؤية تقارير الإيجار' },
-      { key: 'canViewExpenses' as keyof WorkerPermissions, label: 'رؤية المصروفات' },
+      { key: 'canViewExpenses' as keyof WorkerPermissions, label: 'رؤية المصروفات والإيداعات' },
     ]
   },
   {

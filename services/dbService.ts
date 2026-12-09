@@ -267,18 +267,21 @@ export const deleteBuilding = (name: string): void => {
   let tenants = getAllTenants();
   let payments = getAllPayments();
   let expenses = getAllExpenses();
+  let deposits = getAllMoney('deposit');
   let notes = getAllNotes();
 
   buildings = buildings.filter(b => b.name !== name);
   tenants = tenants.filter(t => t.building !== name);
   payments = payments.filter(p => p.building !== name);
   expenses = expenses.filter(e => e.building !== name);
+  deposits = deposits.filter(e => e.building !== name);
   notes = notes.filter(n => n.building !== name);
 
   saveData(DB_KEYS.BUILDINGS, buildings);
   saveData(DB_KEYS.TENANTS, tenants);
   saveData(DB_KEYS.PAYMENTS, payments);
   saveData(DB_KEYS.EXPENSES, expenses);
+  saveData(DB_KEYS.DEPOSITS, deposits);
   saveData(DB_KEYS.NOTES, notes);
 };
 
@@ -984,68 +987,63 @@ export const getExpiringContracts = (building: string): Tenant[] => {
 };
 
 
-// --- Expenses ---
-export const getExpenses = (building: string): Expense[] => {
-  const allExpenses = getAllExpenses();
-  return allExpenses
+// --- Expenses and deposits ---
+// Both are lists of { building, amount, note, date } stored under their own key.
+type MoneyKind = 'expense' | 'deposit';
+const MONEY = {
+  expense: { key: DB_KEYS.EXPENSES, idPrefix: 'exp', added: 'expense_added', deleted: 'expense_deleted', word: 'مصروف' },
+  deposit: { key: DB_KEYS.DEPOSITS, idPrefix: 'dep', added: 'deposit_added', deleted: 'deposit_deleted', word: 'إيداع' },
+} as const;
+
+const getAllMoney = (kind: MoneyKind): Expense[] => getData<any>(MONEY[kind].key).filter(isValidRecord).map(sanitizeExpense);
+
+const logMoney = (type: import('../types').ActivityType, description: string, entry: Pick<Expense, 'building' | 'amount'>) => {
+  const session = localStorage.getItem('rentals_active_session');
+  const sessionUser = session ? JSON.parse(session) : null;
+  if (!sessionUser) return;
+  addActivityLog({
+    type,
+    description,
+    buildingName: entry.building,
+    amount: entry.amount,
+    performedBy: sessionUser.username,
+    performedByName: sessionUser.workerName || sessionUser.username,
+    isWorkerAction: sessionUser.role === 'worker'
+  });
+};
+
+const getMoney = (kind: MoneyKind, building: string): Expense[] =>
+  getAllMoney(kind)
     .filter((e) => e.building === building)
     .sort((a, b) => {
       const dateA = parseDate(a.date);
       const dateB = parseDate(b.date);
       if (!dateA) return 1;
       if (!dateB) return -1;
-      // FIX: Changed a.getTime() to dateA.getTime() to correctly reference the parsed Date object.
-      return dateB.getTime() - dateA.getTime(); // Sort descending
+      return dateB.getTime() - dateA.getTime(); // newest first
     });
+
+const addMoney = (kind: MoneyKind, entry: Omit<Expense, 'id'>): void => {
+  const list = getAllMoney(kind);
+  list.push({ ...entry, id: `${MONEY[kind].idPrefix}-${Date.now()}` });
+  saveData(MONEY[kind].key, list);
+  logMoney(MONEY[kind].added, `إضافة ${MONEY[kind].word} بقيمة ${entry.amount}: ${entry.note}`, entry);
 };
 
-export const addExpense = (expense: Omit<Expense, 'id'>): void => {
-  const expenses = getAllExpenses();
-  const newExpense: Expense = { ...expense, id: `exp-${Date.now()}` };
-  expenses.push(newExpense);
-  saveData(DB_KEYS.EXPENSES, expenses);
-
-  // Log activity
-  const session = localStorage.getItem('rentals_active_session');
-  const sessionUser = session ? JSON.parse(session) : null;
-  if (sessionUser) {
-    addActivityLog({
-      type: 'expense_added',
-      description: `إضافة مصروف بقيمة ${expense.amount}: ${expense.note}`,
-      buildingName: expense.building,
-      amount: expense.amount,
-      performedBy: sessionUser.username,
-      performedByName: sessionUser.workerName || sessionUser.username,
-      isWorkerAction: sessionUser.role === 'worker'
-    });
-  }
+const deleteMoney = (kind: MoneyKind, id: string): void => {
+  const list = getAllMoney(kind);
+  const removed = list.find(e => e.id === id);
+  saveData(MONEY[kind].key, list.filter(e => e.id !== id));
+  if (removed) logMoney(MONEY[kind].deleted, `حذف ${MONEY[kind].word} بقيمة ${removed.amount}: ${removed.note}`, removed);
 };
 
+export const getExpenses = (building: string): Expense[] => getMoney('expense', building);
+export const addExpense = (expense: Omit<Expense, 'id'>): void => addMoney('expense', expense);
+export const deleteExpense = (expenseId: string): void => deleteMoney('expense', expenseId);
 
-export const deleteExpense = (expenseId: string): void => {
-  let expenses = getAllExpenses();
-  const expenseToDelete = expenses.find(e => e.id === expenseId);
-  
-  expenses = expenses.filter(e => e.id !== expenseId);
-  saveData(DB_KEYS.EXPENSES, expenses);
-
-  // Log activity
-  if (expenseToDelete) {
-    const session = localStorage.getItem('rentals_active_session');
-    const sessionUser = session ? JSON.parse(session) : null;
-    if (sessionUser) {
-      addActivityLog({
-        type: 'expense_deleted',
-        description: `حذف مصروف بقيمة ${expenseToDelete.amount}: ${expenseToDelete.note}`,
-        buildingName: expenseToDelete.building,
-        amount: expenseToDelete.amount,
-        performedBy: sessionUser.username,
-        performedByName: sessionUser.workerName || sessionUser.username,
-        isWorkerAction: sessionUser.role === 'worker'
-      });
-    }
-  }
-};
+export const getDeposits = (building: string): Expense[] => getMoney('deposit', building);
+export const addDeposit = (deposit: Omit<Expense, 'id'>): void => addMoney('deposit', deposit);
+export const deleteDeposit = (depositId: string): void => deleteMoney('deposit', depositId);
 
 
 
@@ -1076,6 +1074,7 @@ export const exportAllData = (): string => {
     [DB_KEYS.TENANTS]: getData(DB_KEYS.TENANTS),
     [DB_KEYS.PAYMENTS]: getData(DB_KEYS.PAYMENTS),
     [DB_KEYS.EXPENSES]: getData(DB_KEYS.EXPENSES),
+    [DB_KEYS.DEPOSITS]: getData(DB_KEYS.DEPOSITS),
     [DB_KEYS.NOTES]: getData(DB_KEYS.NOTES),
     [DB_KEYS.LANDLORD_NAME]: getLandlordName(),
     [DB_KEYS.SECRET_WORD]: getSecretWord(),
@@ -1093,12 +1092,14 @@ export const importAllData = (jsonData: string): boolean => {
     const tenants = data[DB_KEYS.TENANTS] || data[`rentals_${DB_KEYS.TENANTS}`];
     const payments = data[DB_KEYS.PAYMENTS] || data[`rentals_${DB_KEYS.PAYMENTS}`];
     const expenses = data[DB_KEYS.EXPENSES] || data[`rentals_${DB_KEYS.EXPENSES}`];
+    const deposits = data[DB_KEYS.DEPOSITS];
     const notes = data[DB_KEYS.NOTES] || data[`rentals_${DB_KEYS.NOTES}`];
 
     if (buildings) saveData(DB_KEYS.BUILDINGS, buildings);
     if (tenants) saveData(DB_KEYS.TENANTS, tenants);
     if (payments) saveData(DB_KEYS.PAYMENTS, payments);
     if (expenses) saveData(DB_KEYS.EXPENSES, expenses);
+    if (deposits) saveData(DB_KEYS.DEPOSITS, deposits);
     if (notes) saveData(DB_KEYS.NOTES, notes);
 
     const landlordName = data[DB_KEYS.LANDLORD_NAME] || data[`rentals_${DB_KEYS.LANDLORD_NAME}`];

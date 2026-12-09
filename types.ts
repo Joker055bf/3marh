@@ -53,6 +53,9 @@ export interface Expense {
   date: string;
 }
 
+/** Money deposited (e.g. into the bank); same shape as an expense. */
+export type Deposit = Expense;
+
 export interface Note {
   id: string;
   building: string;
@@ -94,7 +97,7 @@ export interface User {
   permissions?: WorkerPermissions;
 }
 
-export type ActivityType = 'tenant_added' | 'tenant_edited' | 'tenant_deleted' | 'tenant_terminated' | 'payment_paid' | 'payment_partial' | 'payment_unpaid' | 'expense_added' | 'expense_deleted' | 'worker_action';
+export type ActivityType = 'tenant_added' | 'tenant_edited' | 'tenant_deleted' | 'tenant_terminated' | 'payment_paid' | 'payment_partial' | 'payment_unpaid' | 'expense_added' | 'expense_deleted' | 'deposit_added' | 'deposit_deleted' | 'worker_action';
 
 export interface ActivityLog {
   id: string;

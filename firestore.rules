@@ -29,11 +29,43 @@ service cloud.firestore {
       return memberOf(ownerId) && account().role == 'owner';
     }
 
+    // Fields of an owner's data document that only the owner may change
+    // (keys are rentals_<ownerId>_<name>, see getUserDbKey in services/dbService.ts).
+    function ownerOnlyFullKeys(ownerId) {
+      return [
+        'rentals_' + ownerId + '_buildings',
+        'rentals_' + ownerId + '_landlord_name',
+        'rentals_' + ownerId + '_secret_word',
+        'rentals_' + ownerId + '_delete_password'
+      ];
+    }
+    // Keys this write adds, changes or removes.
+    function changedKeys() {
+      return resource == null
+        ? request.resource.data.keys().toSet()
+        : request.resource.data.diff(resource.data).affectedKeys();
+    }
+
     match /users/{ownerId} {
-      allow read, write: if ownerId != 'global_system' && memberOf(ownerId);
+      allow read: if ownerId != 'global_system' && memberOf(ownerId);
+
+      // Owners change anything; workers change tenants, payments, expenses, notes and the
+      // activity log, but not buildings or the owner's settings.
+      allow create, update: if ownerId != 'global_system' && (
+        ownerOf(ownerId)
+        || (memberOf(ownerId) && !changedKeys().hasAny(ownerOnlyFullKeys(ownerId)))
+      );
+
+      // Deleting the whole data document wipes every building: owner only.
+      allow delete: if ownerId != 'global_system' && ownerOf(ownerId);
 
       match /idPhotos/{photoId} {
-        allow read, write: if memberOf(ownerId);
+        allow read, delete: if memberOf(ownerId);
+        // Only an image data URL and its timestamp (a document is capped at 1 MB anyway).
+        allow create, update: if memberOf(ownerId)
+          && request.resource.data.keys().hasOnly(['dataUrl', 'createdAt'])
+          && request.resource.data.dataUrl is string
+          && request.resource.data.dataUrl.matches('^data:image/[a-zA-Z0-9.+-]+;base64,.*');
       }
 
       // Push addresses of devices that turned on late-payment notifications.
@@ -56,7 +88,9 @@ service cloud.firestore {
         (request.auth.uid == uid
           && request.resource.data.role == 'owner'
           && request.resource.data.ownerId == request.resource.data.username
-          && get(/databases/$(database)/documents/usernames/$(request.resource.data.username.lower())).data.uid == uid)
+          && get(/databases/$(database)/documents/usernames/$(request.resource.data.username.lower())).data.uid == uid
+          // and must not take over an owner's existing data.
+          && !exists(/databases/$(database)/documents/users/$(request.resource.data.ownerId)))
         // Owner adding one of their workers.
         || (request.resource.data.role == 'worker' && ownerOf(request.resource.data.ownerId))
       );
@@ -81,8 +115,10 @@ service cloud.firestore {
       allow create: if signedIn()
         && name == name.lower()
         && (
-          // Claiming a username for your own new login.
-          request.resource.data.uid == request.auth.uid
+          // Claiming a username for your own new owner login.
+          (request.resource.data.uid == request.auth.uid
+            && request.resource.data.role == 'owner'
+            && request.resource.data.ownerId.lower() == name)
           // Owner reserving a username for one of their workers.
           || (request.resource.data.role == 'worker' && ownerOf(request.resource.data.ownerId))
         );

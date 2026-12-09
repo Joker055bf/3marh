@@ -4,7 +4,7 @@
 import { initializeApp, deleteApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import {
-  initializeFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where,
+  initializeFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where,
 } from 'firebase/firestore';
 import admin from 'firebase-admin';
 
@@ -67,7 +67,10 @@ await expect('lists own workers', true, async () => {
 await expect('cannot list sara\'s workers', false, () => getDocs(query(collection(a.db, 'accounts'), where('ownerId', '==', 'sara'), where('role', '==', 'worker'))));
 await expect('cannot make an account for sara', false, () => setDoc(doc(a.db, 'accounts', 'fake-uid-1'), { username: 'x', role: 'worker', ownerId: 'sara' }));
 await expect('can add own worker account', true, () => setDoc(doc(a.db, 'accounts', 'fake-uid-2'), { username: 'w2', role: 'worker', ownerId: 'Ali' }));
-await expect('can store an ID photo', true, () => setDoc(doc(a.db, 'users', 'Ali', 'idPhotos', 'p1'), { dataUrl: 'data:,' }));
+await expect('can store an ID photo', true, () => setDoc(doc(a.db, 'users', 'Ali', 'idPhotos', 'p1'), { dataUrl: 'data:image/jpeg;base64,' + 'A'.repeat(600000), createdAt: 1 }));
+await expect('cannot store a non-image as an ID photo', false, () => setDoc(doc(a.db, 'users', 'Ali', 'idPhotos', 'p2'), { dataUrl: 'data:text/html;base64,PHNjcmlwdD4=', createdAt: 1 }));
+await expect('cannot add extra fields to an ID photo', false, () => setDoc(doc(a.db, 'users', 'Ali', 'idPhotos', 'p3'), { dataUrl: 'data:image/png;base64,AA==', createdAt: 1, x: 1 }));
+await expect('can change own buildings and settings', true, () => setDoc(doc(a.db, 'users', 'Ali'), { rentals_Ali_buildings: [{ name: 'B1', totalUnits: 3 }], rentals_Ali_landlord_name: 'Ali' }, { merge: true }));
 
 console.log('\nWorker w1 (belongs to Ali)');
 const w = client();
@@ -78,6 +81,12 @@ await expect('cannot promote itself to owner', false, () => updateDoc(doc(w.db, 
 await expect('cannot move itself to sara', false, () => updateDoc(doc(w.db, 'accounts', w.auth.currentUser.uid), { ownerId: 'sara' }));
 await expect('cannot create worker accounts', false, () => setDoc(doc(w.db, 'accounts', 'fake-uid-3'), { username: 'w3', role: 'worker', ownerId: 'Ali' }));
 await expect('cannot list workers', false, () => getDocs(query(collection(w.db, 'accounts'), where('ownerId', '==', 'Ali'), where('role', '==', 'worker'))));
+await expect('writes tenants and payments', true, () => setDoc(doc(w.db, 'users', 'Ali'), { rentals_Ali_tenants: [], rentals_Ali_payments: [], rentals_Ali_activity_log: [] }, { merge: true }));
+await expect('cannot change buildings', false, () => setDoc(doc(w.db, 'users', 'Ali'), { rentals_Ali_buildings: [] }, { merge: true }));
+await expect('cannot change the landlord name', false, () => setDoc(doc(w.db, 'users', 'Ali'), { rentals_Ali_landlord_name: 'x' }, { merge: true }));
+await expect('cannot change the secret word', false, () => setDoc(doc(w.db, 'users', 'Ali'), { rentals_Ali_secret_word: 'x' }, { merge: true }));
+await expect("cannot delete all of Ali's data", false, () => deleteDoc(doc(w.db, 'users', 'Ali')));
+await expect('can store an ID photo', true, () => setDoc(doc(w.db, 'users', 'Ali', 'idPhotos', 'pw'), { dataUrl: 'data:image/jpeg;base64,AA==', createdAt: 1 }));
 
 console.log('\nNew sign-up trying to take over existing data');
 const m = client();
@@ -87,6 +96,8 @@ await expect('cannot claim username of an existing owner', false, () => setDoc(d
 await expect('cannot claim a reserved name (data without login)', false, () => setDoc(doc(m.db, 'usernames', 'orphan'), { uid, ownerId: 'orphan', role: 'owner', authEmail: 'attacker@example.com' }));
 await expect('cannot claim "global_system"', false, () => setDoc(doc(m.db, 'usernames', 'global_system'), { uid, ownerId: 'global_system', role: 'owner', authEmail: 'x' }));
 await expect('cannot create an owner account for sara', false, () => setDoc(doc(m.db, 'accounts', uid), { username: 'sara', role: 'owner', ownerId: 'sara' }));
+await expect('cannot claim a username as a worker of sara', false, () => setDoc(doc(m.db, 'usernames', 'sneaky'), { uid, ownerId: 'sara', role: 'worker', authEmail: 'attacker@example.com' }));
+await expect('cannot claim a username pointing at another owner id', false, () => setDoc(doc(m.db, 'usernames', 'sneaky2'), { uid, ownerId: 'sara', role: 'owner', authEmail: 'attacker@example.com' }));
 await expect('can claim a free username', true, () => setDoc(doc(m.db, 'usernames', 'newowner'), { uid, ownerId: 'newowner', role: 'owner', authEmail: 'attacker@example.com' }));
 await expect('cannot use own username to point at sara\'s data', false, () => setDoc(doc(m.db, 'accounts', uid), { username: 'newowner', role: 'owner', ownerId: 'sara' }));
 await expect('can create own owner account', true, () => setDoc(doc(m.db, 'accounts', uid), { username: 'newowner', role: 'owner', ownerId: 'newowner' }));

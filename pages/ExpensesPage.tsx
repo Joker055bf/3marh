@@ -425,7 +425,7 @@ const ExpensesPage: React.FC<{ kind?: keyof typeof KINDS }> = ({ kind = 'expense
                     </p>
                     {expenseToDelete && (
                         <div className="bg-slate-100 dark:bg-slate-700 p-3 rounded-lg text-slate-900 dark:text-slate-200">
-                            <p><span className="font-semibold">{t('expensesPage.date')}:</span> <span style={{ direction: 'ltr' }} className="inline-block">{expenseToDelete.date}</span></p>
+                            <p><span className="font-semibold">{t('expensesPage.date')}:</span> <span style={{ direction: 'ltr' }} className="inline-block">{formatDateForDisplayPadded(expenseToDelete.date, '', '/')}</span></p>
                             <p><span className="font-semibold">{t('expensesPage.note')}:</span> {expenseToDelete.note}</p>
                             <p><span className="font-semibold">{t('expensesPage.amount')}:</span> {expenseToDelete.amount.toFixed(2)}</p>
                         </div>

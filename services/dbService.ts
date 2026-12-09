@@ -558,6 +558,13 @@ export const saveTenant = (tenant: Tenant, flags: { isEditing: boolean; isRenewi
           isPaid: false,
         });
       }
+      // Rounding each payment to halalas can leave the schedule a few halalas short of the
+      // contract (16000 / 12 = 1333.33 x 12 = 15999.96); the last payment takes the difference.
+      const roundingGap = Math.round((Number(amount) - singlePaymentAmount * newPayments.length) * 100) / 100;
+      if (roundingGap !== 0 && newPayments.length > 0) {
+        const last = newPayments[newPayments.length - 1];
+        last.amount = Math.round((last.amount + roundingGap) * 100) / 100;
+      }
 
       // Re-apply carried receipts in order: fill payment 1, then 2, and so on.
       // Anything beyond the new contract total stays on the last payment so it is never dropped.

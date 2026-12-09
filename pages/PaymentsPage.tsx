@@ -97,11 +97,18 @@ const PaymentsPage: React.FC = () => {
                 updatePaymentStatus(selectedPaymentForModal.id, true);
             } else {
                 const amount = Number(partialPaidAmount);
-                if (amount > 0) {
-                    const newTotal = (selectedPaymentForModal.paidAmount || 0) + amount;
-                    const finalAmount = Math.min(newTotal, selectedPaymentForModal.amount);
-                    updatePaymentStatus(selectedPaymentForModal.id, false, finalAmount);
+                const remaining = Math.round((selectedPaymentForModal.amount - (selectedPaymentForModal.paidAmount || 0)) * 100) / 100;
+                // Keep the dialog open on a bad amount instead of saving something else silently.
+                if (!(amount > 0)) {
+                    alert(tr('اكتب المبلغ المدفوع.'));
+                    return;
                 }
+                if (amount > remaining + 0.001) {
+                    alert(tr('المبلغ أكبر من المتبقي لهذه الدفعة') + ` (${remaining.toFixed(2)}).`);
+                    return;
+                }
+                const newTotal = (selectedPaymentForModal.paidAmount || 0) + amount;
+                updatePaymentStatus(selectedPaymentForModal.id, false, Math.min(newTotal, selectedPaymentForModal.amount));
             }
             setForceUpdate(f => f + 1);
         }

@@ -354,6 +354,11 @@ const TenantFormPage: React.FC = () => {
                 amount: singlePaymentAmount,
             });
         }
+        // Same rule as saveTenant: the last payment takes the rounding difference.
+        const roundingGap = Math.round((Number(amount) - singlePaymentAmount * payments.length) * 100) / 100;
+        if (roundingGap !== 0 && payments.length > 0) {
+            payments[payments.length - 1].amount = Math.round((payments[payments.length - 1].amount + roundingGap) * 100) / 100;
+        }
         return payments;
     }, [tenant.startDate, tenant.amount, tenant.paymentsCount, tenant.duration, tenant.durationUnit]);
 
@@ -1128,7 +1133,7 @@ const TenantFormPage: React.FC = () => {
                         onClick={handleSuccessModalClose}
                         className="w-full max-w-xs bg-slate-950 dark:bg-white dark:text-slate-950 text-white font-bold px-6 py-3 rounded-2xl hover:from-blue-700 hover:to-indigo-700 transition-all shadow-soft active:scale-95"
                     >
-                        OK
+                        {tr('حسناً')}
                     </button>
                 </div>
             </Modal>

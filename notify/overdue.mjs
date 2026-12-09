@@ -101,7 +101,8 @@ const isPaymentActiveAndValid = (payment, tenant) => {
   if (archived) {
     const curStart = parseDate(tenant.startDate);
     if (curStart && dueTime >= curStart.getTime()) return false;
-    if (tenant.history.length > 0) {
+    {
+      // Archived payments belong only to a previous contract of this tenant (none = not theirs).
       const fits = tenant.history.some(h => {
         const hStart = parseDate(h.startDate);
         const hEnd = parseDate(h.terminationDate || calculateEndDate(h.startDate, h.duration, h.durationUnit));

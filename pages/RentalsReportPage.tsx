@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Header from '../components/Header';
-import { getPaymentsByBuilding, getExpenses, getTenantByFlatNo, getTenantsByBuilding, findTenantForPayment, cleanFlatNo, isPaymentActiveAndValid } from '../services/dbService';
+import { getPaymentsByBuilding, getExpenses, getDeposits, getTenantByFlatNo, getTenantsByBuilding, findTenantForPayment, cleanFlatNo, isPaymentActiveAndValid } from '../services/dbService';
 import { Payment, Tenant } from '../types';
 import { useTranslation } from '../hooks/useTranslation';
 import { parseDate, formatDateForDisplay, formatDateForUi, formatDateForDisplayPadded } from '../utils/dateUtils';
@@ -38,7 +38,7 @@ interface DueRow {
     paidAmount: number;
 }
 
-type CardKey = 'due' | 'paid' | 'expenses';
+type CardKey = 'due' | 'paid' | 'expenses' | 'deposits';
 
 const RentalsReportPage: React.FC = () => {
     const { buildingName } = useParams<{ buildingName: string }>();
@@ -55,7 +55,10 @@ const RentalsReportPage: React.FC = () => {
         totalPaid: 0,
         totalExpenses: 0,
         netIncome: 0,
+        totalDeposits: 0,
     });
+    // Deposits are shown on their own: moving money (e.g. to the bank) is not income or an expense.
+    const [depositRows, setDepositRows] = useState<{ id: string; date: string; amount: number; note: string }[]>([]);
     const [transactions, setTransactions] = useState<ReportTransaction[]>([]);
     const [dueRows, setDueRows] = useState<DueRow[]>([]);
     const [hasDateRange, setHasDateRange] = useState(false);
@@ -88,8 +91,9 @@ const RentalsReportPage: React.FC = () => {
         setIsDetailOpen(false);
 
         if (!from || !to) {
-            setReportData({ totalDue: 0, totalPaid: 0, totalExpenses: 0, netIncome: 0 });
+            setReportData({ totalDue: 0, totalPaid: 0, totalExpenses: 0, netIncome: 0, totalDeposits: 0 });
             setTransactions([]);
+            setDepositRows([]);
             setDueRows([]);
             return;
         }
@@ -165,7 +169,13 @@ const RentalsReportPage: React.FC = () => {
         const totalExpenses = rows.filter(r => r.kind === 'expense').reduce((sum, r) => sum + r.amount, 0);
         const totalPaid = rows.filter(r => r.kind === 'rent').reduce((sum, r) => sum + r.amount, 0);
 
-        setReportData({ totalDue, totalPaid, totalExpenses, netIncome: totalPaid - totalExpenses });
+        const deposits = getDeposits(decodedBuildingName)
+            .filter(d => inRange(d.date))
+            .map(d => ({ id: d.id, date: d.date, amount: d.amount, note: d.note }));
+        const totalDeposits = deposits.reduce((sum, d) => sum + d.amount, 0);
+
+        setReportData({ totalDue, totalPaid, totalExpenses, netIncome: totalPaid - totalExpenses, totalDeposits });
+        setDepositRows(deposits);
         setTransactions(rows);
         setDueRows(due);
     }, [decodedBuildingName, fromDate, toDate]);
@@ -257,6 +267,17 @@ const RentalsReportPage: React.FC = () => {
                 amount: r.amount,
                 tone: 'text-red-600 dark:text-red-400',
                 sign: '-',
+            })),
+        },
+        deposits: {
+            title: t('rentalsReportPage.totalDeposits'),
+            rows: depositRows.map(d => ({
+                key: d.id,
+                date: d.date,
+                title: d.note || t('rentalsReportPage.typeDeposit'),
+                subtitle: t('rentalsReportPage.typeDeposit'),
+                amount: d.amount,
+                tone: 'text-emerald-700 dark:text-emerald-300',
             })),
         },
     };
@@ -360,6 +381,11 @@ const RentalsReportPage: React.FC = () => {
                             <h3 style={{ fontSize: '1.125rem', color: '#64748b' }}>{t('rentalsReportPage.netIncome')}</h3>
                             <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#1e3a8a', fontFamily: 'Inter, sans-serif' }}>{reportData.netIncome.toFixed(2)}</p>
                         </div>
+                        <div style={{ gridColumn: '1 / -1', padding: '1.5rem', borderRadius: '0.5rem', backgroundColor: '#d1fae5' }}>
+                            <h3 style={{ fontSize: '1.125rem', color: '#64748b' }}>{t('rentalsReportPage.totalDeposits')}</h3>
+                            <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#047857', fontFamily: 'Inter, sans-serif' }}>{reportData.totalDeposits.toFixed(2)}</p>
+                            <p style={{ fontSize: '0.9rem', color: '#64748b' }}>{t('rentalsReportPage.notDepositedHint')}: <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 'bold' }}>{Math.max(0, reportData.totalPaid - reportData.totalDeposits).toFixed(2)}</span></p>
+                        </div>
                     </div>
                     {renderPrintTransactions()}
                 </PrintableReport>
@@ -462,6 +488,50 @@ const RentalsReportPage: React.FC = () => {
         },
     ];
 
+    const depositsCard: (typeof kpiCards)[number] = {
+        key: 'deposits',
+        label: t('rentalsReportPage.totalDeposits'),
+        value: reportData.totalDeposits,
+        accent: 'tile-mint',
+        icon: (
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
+        ),
+    };
+    const notDeposited = Math.max(0, reportData.totalPaid - reportData.totalDeposits);
+
+    const renderCard = (card: (typeof kpiCards)[number], extra?: React.ReactNode, wide = false) => {
+        const isSelected = selectedCard === card.key;
+        return (
+            <button
+                key={card.key}
+                type="button"
+                onClick={() => handleCardClick(card.key)}
+                disabled={!hasDateRange}
+                className={`relative text-right ${card.accent} rounded-[1.75rem] p-4 transition-all duration-200 border-2 ${wide ? 'col-span-2' : ''} ${
+                    isSelected
+                        ? 'border-slate-950 dark:border-white shadow-lift'
+                        : 'border-transparent'
+                } ${hasDateRange ? 'active:scale-[0.97] cursor-pointer' : 'opacity-55 cursor-not-allowed'}`}
+            >
+                <div className="flex items-center gap-2 mb-2">
+                    <span className="w-8 h-8 rounded-xl bg-white/60 dark:bg-white/10 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4">
+                            {card.icon}
+                        </svg>
+                    </span>
+                    <h3 className="text-[11px] leading-tight font-bold opacity-75">{card.label}</h3>
+                </div>
+                <p className="font-display text-2xl font-bold font-inter">
+                    {card.value.toFixed(2)}
+                </p>
+                {extra}
+                <p className="mt-1 text-[10px] font-bold opacity-60">
+                    {isSelected ? t('rentalsReportPage.tapAgainForTable') : t('rentalsReportPage.tapForTable')}
+                </p>
+            </button>
+        );
+    };
+
     return (
         <Layout>
             <Header title={`${t('rentalsReportPage.title')} - ${decodedBuildingName}`} showBackButton backTo={`/${buildingName}`} />
@@ -508,37 +578,7 @@ const RentalsReportPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-                {kpiCards.map(card => {
-                    const isSelected = selectedCard === card.key;
-                    return (
-                        <button
-                            key={card.key}
-                            type="button"
-                            onClick={() => handleCardClick(card.key)}
-                            disabled={!hasDateRange}
-                            className={`relative text-right ${card.accent} rounded-[1.75rem] p-4 transition-all duration-200 border-2 ${
-                                isSelected
-                                    ? 'border-slate-950 dark:border-white shadow-lift'
-                                    : 'border-transparent'
-                            } ${hasDateRange ? 'active:scale-[0.97] cursor-pointer' : 'opacity-55 cursor-not-allowed'}`}
-                        >
-                            <div className="flex items-center gap-2 mb-2">
-                                <span className="w-8 h-8 rounded-xl bg-white/60 dark:bg-white/10 flex items-center justify-center shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4">
-                                        {card.icon}
-                                    </svg>
-                                </span>
-                                <h3 className="text-[11px] leading-tight font-bold opacity-75">{card.label}</h3>
-                            </div>
-                            <p className="font-display text-2xl font-bold font-inter">
-                                {card.value.toFixed(2)}
-                            </p>
-                            <p className="mt-1 text-[10px] font-bold opacity-60">
-                                {isSelected ? t('rentalsReportPage.tapAgainForTable') : t('rentalsReportPage.tapForTable')}
-                            </p>
-                        </button>
-                    );
-                })}
+                {kpiCards.map(card => renderCard(card))}
 
                 <div className="brand-hero rounded-[1.75rem] p-4 text-white">
                     <div className="flex items-center gap-2 mb-2">
@@ -554,6 +594,12 @@ const RentalsReportPage: React.FC = () => {
                     </p>
                     <p className="mt-1 text-[10px] font-bold text-white/50">{t('rentalsReportPage.netIncomeHint')}</p>
                 </div>
+
+                {renderCard(depositsCard, hasDateRange && (
+                    <p className="mt-1 text-xs font-bold opacity-75">
+                        {t('rentalsReportPage.notDepositedHint')}: <span className="font-inter">{notDeposited.toFixed(2)}</span>
+                    </p>
+                ), true)}
             </div>
 
             <div className="mt-4 bg-white dark:bg-slate-900/80 rounded-3xl shadow-soft border border-slate-200/70 dark:border-slate-700/60 p-4">

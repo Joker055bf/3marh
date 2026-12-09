@@ -803,9 +803,11 @@ export const isPaymentActiveAndValid = (payment: Payment, tenant?: Tenant, allTe
       }
     }
 
-    // If tenant has historical contracts, check if payment fits within any history entry
-    if (targetTenant.history && targetTenant.history.length > 0) {
-      const validInHistory = targetTenant.history.some(h => {
+    // An archived payment belongs to this tenant only if it falls inside one of their previous
+    // contracts. A tenant with no previous contracts (e.g. a new tenant in a unit whose old tenant
+    // was archived) never owns it, otherwise the old tenant's unpaid payments show up as theirs.
+    {
+      const validInHistory = (targetTenant.history || []).some(h => {
         const hStart = parseDate(h.startDate);
         if (!hStart) return false;
         const hEffectiveEndStr = h.terminationDate || calculateEndDate(h.startDate, Number(h.duration), h.durationUnit);

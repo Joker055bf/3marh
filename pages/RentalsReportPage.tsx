@@ -23,7 +23,7 @@ interface ReportTransaction {
     id: string;
     date: string;
     amount: number;
-    kind: 'rent' | 'expense';
+    kind: 'rent' | 'expense' | 'deposit';
     label: string;
     detail: string;
 }
@@ -38,7 +38,7 @@ interface DueRow {
     paidAmount: number;
 }
 
-type CardKey = 'due' | 'paid' | 'expenses' | 'deposits';
+type CardKey = 'due' | 'paid' | 'expenses';
 
 const RentalsReportPage: React.FC = () => {
     const { buildingName } = useParams<{ buildingName: string }>();
@@ -57,8 +57,6 @@ const RentalsReportPage: React.FC = () => {
         netIncome: 0,
         totalDeposits: 0,
     });
-    // Deposits are shown on their own: moving money (e.g. to the bank) is not income or an expense.
-    const [depositRows, setDepositRows] = useState<{ id: string; date: string; amount: number; note: string }[]>([]);
     const [transactions, setTransactions] = useState<ReportTransaction[]>([]);
     const [dueRows, setDueRows] = useState<DueRow[]>([]);
     const [hasDateRange, setHasDateRange] = useState(false);
@@ -93,7 +91,6 @@ const RentalsReportPage: React.FC = () => {
         if (!from || !to) {
             setReportData({ totalDue: 0, totalPaid: 0, totalExpenses: 0, netIncome: 0, totalDeposits: 0 });
             setTransactions([]);
-            setDepositRows([]);
             setDueRows([]);
             return;
         }
@@ -163,24 +160,37 @@ const RentalsReportPage: React.FC = () => {
             });
         });
 
+        // Deposits are money coming back in (e.g. change returned from a purchase): they add to the net.
+        getDeposits(decodedBuildingName).forEach(d => {
+            if (!inRange(d.date)) return;
+            rows.push({
+                id: d.id,
+                date: d.date,
+                amount: d.amount,
+                kind: 'deposit',
+                label: d.note || t('rentalsReportPage.typeDeposit'),
+                detail: '',
+            });
+        });
+
         rows.sort((a, b) => (parseDate(b.date)?.getTime() || 0) - (parseDate(a.date)?.getTime() || 0));
 
         const totalDue = due.reduce((sum, r) => sum + r.amount, 0);
         const totalExpenses = rows.filter(r => r.kind === 'expense').reduce((sum, r) => sum + r.amount, 0);
         const totalPaid = rows.filter(r => r.kind === 'rent').reduce((sum, r) => sum + r.amount, 0);
 
-        const deposits = getDeposits(decodedBuildingName)
-            .filter(d => inRange(d.date))
-            .map(d => ({ id: d.id, date: d.date, amount: d.amount, note: d.note }));
-        const totalDeposits = deposits.reduce((sum, d) => sum + d.amount, 0);
+        const totalDeposits = rows.filter(r => r.kind === 'deposit').reduce((sum, r) => sum + r.amount, 0);
 
-        setReportData({ totalDue, totalPaid, totalExpenses, netIncome: totalPaid - totalExpenses, totalDeposits });
-        setDepositRows(deposits);
+        setReportData({ totalDue, totalPaid, totalExpenses, netIncome: totalPaid + totalDeposits - totalExpenses, totalDeposits });
         setTransactions(rows);
         setDueRows(due);
     }, [decodedBuildingName, fromDate, toDate]);
 
     const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
+
+    const kindLabel = (kind: ReportTransaction['kind']) =>
+        kind === 'rent' ? t('rentalsReportPage.typeRent') : kind === 'expense' ? t('rentalsReportPage.typeExpense') : t('rentalsReportPage.typeDeposit');
+    const kindColor = (kind: ReportTransaction['kind']) => kind === 'expense' ? '#dc2626' : kind === 'rent' ? '#16a34a' : '#0284c7';
 
     const emptyState = (
         <div className="text-center text-slate-500 dark:text-slate-400 text-sm py-6">
@@ -211,11 +221,11 @@ const RentalsReportPage: React.FC = () => {
                             <tr key={row.id}>
                                 <td style={{ ...cellStyle, fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' }}>{formatDateForDisplayPadded(row.date, '', '-')}</td>
                                 <td style={cellStyle}>{row.label}</td>
-                                <td style={{ ...cellStyle, color: row.kind === 'rent' ? '#16a34a' : '#dc2626', fontWeight: 'bold' }}>
-                                    {row.kind === 'rent' ? t('rentalsReportPage.typeRent') : t('rentalsReportPage.typeExpense')}
+                                <td style={{ ...cellStyle, color: kindColor(row.kind), fontWeight: 'bold' }}>
+                                    {kindLabel(row.kind)}
                                     {row.detail && <div style={{ fontWeight: 'normal', color: '#64748b', fontSize: '0.8rem' }}>{row.detail}</div>}
                                 </td>
-                                <td style={{ ...cellStyle, fontWeight: 'bold', fontFamily: 'Inter, sans-serif', color: row.kind === 'rent' ? '#16a34a' : '#dc2626' }}>
+                                <td style={{ ...cellStyle, fontWeight: 'bold', fontFamily: 'Inter, sans-serif', color: kindColor(row.kind) }}>
                                     {row.amount.toFixed(2)}
                                 </td>
                             </tr>
@@ -267,17 +277,6 @@ const RentalsReportPage: React.FC = () => {
                 amount: r.amount,
                 tone: 'text-red-600 dark:text-red-400',
                 sign: '-',
-            })),
-        },
-        deposits: {
-            title: t('rentalsReportPage.totalDeposits'),
-            rows: depositRows.map(d => ({
-                key: d.id,
-                date: d.date,
-                title: d.note || t('rentalsReportPage.typeDeposit'),
-                subtitle: t('rentalsReportPage.typeDeposit'),
-                amount: d.amount,
-                tone: 'text-emerald-700 dark:text-emerald-300',
             })),
         },
     };
@@ -333,10 +332,10 @@ const RentalsReportPage: React.FC = () => {
         key: r.id,
         date: r.date,
         title: r.label,
-        subtitle: `${r.kind === 'rent' ? t('rentalsReportPage.typeRent') : t('rentalsReportPage.typeExpense')}${r.detail ? ` · ${r.detail}` : ''}`,
+        subtitle: `${kindLabel(r.kind)}${r.detail ? ` · ${r.detail}` : ''}`,
         amount: r.amount,
-        tone: r.kind === 'rent' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400',
-        sign: r.kind === 'rent' ? '+' : '-',
+        tone: r.kind === 'rent' ? 'text-green-600 dark:text-green-400' : r.kind === 'expense' ? 'text-red-600 dark:text-red-400' : 'text-sky-600 dark:text-sky-400',
+        sign: r.kind === 'expense' ? '-' : '+',
     }));
 
     const handleShareReport = async () => {
@@ -380,11 +379,7 @@ const RentalsReportPage: React.FC = () => {
                         <div style={{ padding: '1.5rem', borderRadius: '0.5rem', backgroundColor: '#dbeafe' }}>
                             <h3 style={{ fontSize: '1.125rem', color: '#64748b' }}>{t('rentalsReportPage.netIncome')}</h3>
                             <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#1e3a8a', fontFamily: 'Inter, sans-serif' }}>{reportData.netIncome.toFixed(2)}</p>
-                        </div>
-                        <div style={{ gridColumn: '1 / -1', padding: '1.5rem', borderRadius: '0.5rem', backgroundColor: '#d1fae5' }}>
-                            <h3 style={{ fontSize: '1.125rem', color: '#64748b' }}>{t('rentalsReportPage.totalDeposits')}</h3>
-                            <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#047857', fontFamily: 'Inter, sans-serif' }}>{reportData.totalDeposits.toFixed(2)}</p>
-                            <p style={{ fontSize: '0.9rem', color: '#64748b' }}>{t('rentalsReportPage.notDepositedHint')}: <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 'bold' }}>{Math.max(0, reportData.totalPaid - reportData.totalDeposits).toFixed(2)}</span></p>
+                            <p style={{ fontSize: '0.9rem', color: '#64748b' }}>{t('rentalsReportPage.totalDeposits')}: <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 'bold' }}>{reportData.totalDeposits.toFixed(2)}</span></p>
                         </div>
                     </div>
                     {renderPrintTransactions()}
@@ -488,16 +483,6 @@ const RentalsReportPage: React.FC = () => {
         },
     ];
 
-    const depositsCard: (typeof kpiCards)[number] = {
-        key: 'deposits',
-        label: t('rentalsReportPage.totalDeposits'),
-        value: reportData.totalDeposits,
-        accent: 'tile-mint',
-        icon: (
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
-        ),
-    };
-    const notDeposited = Math.max(0, reportData.totalPaid - reportData.totalDeposits);
 
     const renderCard = (card: (typeof kpiCards)[number], extra?: React.ReactNode, wide = false) => {
         const isSelected = selectedCard === card.key;
@@ -593,13 +578,16 @@ const RentalsReportPage: React.FC = () => {
                         {reportData.netIncome.toFixed(2)}
                     </p>
                     <p className="mt-1 text-[10px] font-bold text-white/50">{t('rentalsReportPage.netIncomeHint')}</p>
+                    {hasDateRange && reportData.totalDeposits > 0 && (
+                        <div className="mt-2 pt-2 border-t border-white/15 space-y-0.5 text-[11px] font-bold">
+                            <p className="flex justify-between gap-2 text-white/70">
+                                <span>{t('rentalsReportPage.totalDeposits')}</span>
+                                <span dir="ltr" className="font-inter text-sky-300">+{reportData.totalDeposits.toFixed(2)}</span>
+                            </p>
+                        </div>
+                    )}
                 </div>
 
-                {renderCard(depositsCard, hasDateRange && (
-                    <p className="mt-1 text-xs font-bold opacity-75">
-                        {t('rentalsReportPage.notDepositedHint')}: <span className="font-inter">{notDeposited.toFixed(2)}</span>
-                    </p>
-                ), true)}
             </div>
 
             <div className="mt-4 bg-white dark:bg-slate-900/80 rounded-3xl shadow-soft border border-slate-200/70 dark:border-slate-700/60 p-4">

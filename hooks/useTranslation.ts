@@ -200,7 +200,7 @@ const translations = {
             tapForTable: 'اضغط لعرض التفاصيل',
             tapAgainForTable: 'اضغط مرة أخرى لفتح الجدول',
             periodSectionTitle: 'تحديد الفترة',
-            netIncomeHint: 'الصافي = المحصل − المصروفات',
+            netIncomeHint: 'الصافي = المحصل + الإيداعات − المصروفات',
         },
         expensesPage: {
             title: 'المصروفات',
@@ -646,7 +646,7 @@ const translations = {
             tapForTable: 'Tap to view details',
             tapAgainForTable: 'Tap again to open the table',
             periodSectionTitle: 'Select period',
-            netIncomeHint: 'Net = collected − expenses',
+            netIncomeHint: 'Net = collected + deposits − expenses',
         },
         expensesPage: {
             title: 'Expenses',

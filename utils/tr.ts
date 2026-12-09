@@ -49,7 +49,7 @@ const EN: Record<string, string> = {
   'تقارير الإيجارات': 'Rental reports',
   'المصروفات': 'Expenses',
   'الإيداعات': 'Deposits',
-  'مثال: إيداع إيجارات الشهر في البنك': "e.g. Deposited this month's rent at the bank",
+  'مثال: باقي مبلغ رجع من الحارس': 'e.g. Change returned by the caretaker',
   'مثال: صيانة مكيف الوحدة 3': 'e.g. AC repair, unit 3',
   'تاريخ آخر': 'Other date',
   'حسناً': 'OK',

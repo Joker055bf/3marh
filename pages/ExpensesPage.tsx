@@ -378,7 +378,7 @@ const ExpensesPage: React.FC<{ kind?: keyof typeof KINDS }> = ({ kind = 'expense
                             type="text"
                             value={newExpense.note}
                             onChange={e => setNewExpense(p => ({ ...p, note: e.target.value }))}
-                            placeholder={kind === 'deposits' ? tr('مثال: إيداع إيجارات الشهر في البنك') : tr('مثال: صيانة مكيف الوحدة 3')}
+                            placeholder={kind === 'deposits' ? tr('مثال: باقي مبلغ رجع من الحارس') : tr('مثال: صيانة مكيف الوحدة 3')}
                             className="field"
                         />
                     </div>

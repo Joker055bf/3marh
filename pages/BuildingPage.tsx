@@ -201,6 +201,8 @@ const BuildingPage: React.FC = () => {
 
     if (due.getTime() < todayUtc.getTime()) return 'overdue';
     if (due.getTime() === todayUtc.getTime()) return 'dueToday';
+    // Due within the next 10 days: shown in amber so it stands out from later payments.
+    if (due.getTime() - todayUtc.getTime() <= 10 * 24 * 60 * 60 * 1000) return 'soon';
     return 'upcoming';
   }
 
@@ -841,6 +843,9 @@ const BuildingPage: React.FC = () => {
                       } else if (status === 'dueToday') {
                         statusColor = 'bg-orange-500 text-white';
                         itemBg = 'tile-peach border border-transparent';
+                      } else if (status === 'soon') {
+                        statusColor = 'bg-amber-400 text-amber-950';
+                        itemBg = 'bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/40';
                       }
 
                       return (

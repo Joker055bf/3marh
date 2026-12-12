@@ -480,10 +480,6 @@ const PaymentsPage: React.FC = () => {
                 <ul className="space-y-4 stagger">
                     {payments.map((payment) => {
                         const isCancelled = isCancelledPayment(payment);
-                        // Paid (in full or in part) after the due date: shown in amber instead of green.
-                        const dueTime = parseDate(payment.dueDate)?.getTime() || 0;
-                        const isLatePart = (date: string) => (parseDate(date)?.getTime() || 0) > dueTime;
-                        const paidLate = (payment.partialHistory || []).some(h => h.amount > 0 && isLatePart(h.date));
 
                         return (
                             <li key={payment.id} data-unpaid={!payment.isPaid && !isCancelled ? 'true' : 'false'} className="p-4 surface rounded-[1.5rem] transition-all duration-200">
@@ -539,10 +535,7 @@ const PaymentsPage: React.FC = () => {
                                                                     {parts.map((h, idx) => (
                                                                         <div key={idx} className="flex justify-between items-center gap-2 pr-4">
                                                                             <span className="text-slate-500 font-inter" style={{ direction: 'ltr' }}>{formatDateForDisplayPadded(h.date, '', '/')}</span>
-                                                                            <span className={`font-bold ${isLatePart(h.date) ? 'text-amber-600 dark:text-amber-400' : 'text-orange-600 dark:text-orange-400'}`}>
-                                                                                {isLatePart(h.date) && <span className="ml-1 rtl:ml-0 rtl:mr-1 text-[10px] rounded-full px-1.5 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">{t('paymentsPage.late')}</span>}
-                                                                                +{h.amount.toFixed(2)}
-                                                                            </span>
+                                                                            <span className="font-bold text-orange-600 dark:text-orange-400">+{h.amount.toFixed(2)}</span>
                                                                         </div>
                                                                     ))}
                                                                 </div>
@@ -565,8 +558,6 @@ const PaymentsPage: React.FC = () => {
                                             <div className={`text-xs font-bold ${!isCancelled && canToggle ? 'cursor-pointer' : ''}`} onClick={() => { if (!isCancelled && canToggle) handleStatusChange(payment, !payment.isPaid); }}>
                                                 {isCancelled ? (
                                                     <span className="inline-block whitespace-nowrap rounded-full px-2.5 py-1 bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300">{t('paymentsPage.cancelled')}</span>
-                                                ) : payment.isPaid && paidLate ? (
-                                                    <span className="inline-block whitespace-nowrap rounded-full px-2.5 py-1 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">{t('paymentsPage.paidLate')}</span>
                                                 ) : payment.isPaid ? (
                                                     <span className="inline-block whitespace-nowrap rounded-full px-2.5 py-1 tile-mint">{t('paymentsPage.paid')}</span>
                                                 ) : (
@@ -578,7 +569,7 @@ const PaymentsPage: React.FC = () => {
                                                 <div className="flex flex-col items-center gap-2">
                                                     {!viewedContract && <label className={`relative ${canHandlePayments ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'}`}>
                                                         <input type="checkbox" className="sr-only" checked={payment.isPaid} disabled={!canHandlePayments} onChange={(e) => handleStatusChange(payment, e.target.checked)} />
-                                                        <div className={`block w-12 h-7 rounded-full transition-colors ${payment.isPaid ? (paidLate ? 'bg-amber-500' : 'bg-emerald-500') : 'bg-slate-200 dark:bg-slate-700'}`}></div>
+                                                        <div className={`block w-12 h-7 rounded-full transition-colors ${payment.isPaid ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}`}></div>
                                                         <div className={`dot absolute left-1 top-1 bg-white w-5 h-5 rounded-full transition-transform ${payment.isPaid ? 'transform translate-x-5' : ''}`}></div>
                                                     </label>}
 

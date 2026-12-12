@@ -26,8 +26,6 @@ interface ReportTransaction {
     kind: 'rent' | 'expense' | 'deposit';
     label: string;
     detail: string;
-    // Rent received after its due date.
-    late?: boolean;
 }
 
 interface DueRow {
@@ -144,7 +142,6 @@ const RentalsReportPage: React.FC = () => {
                     date: r.date,
                     amount: r.amount,
                     kind: 'rent',
-                    late: (parseDate(r.date)?.getTime() || 0) > (parseDate(p.dueDate)?.getTime() || 0),
                     label: tenantLabel(p),
                     detail: `${t('paymentsPage.flat')} ${cleanFlatNo(p.tenantFlatNo)} - ${t('paymentsPage.payment')} ${p.paymentNo}`,
                 });
@@ -192,12 +189,11 @@ const RentalsReportPage: React.FC = () => {
     const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
 
     const kindLabel = (row: ReportTransaction) =>
-        row.kind === 'rent' ? t(row.late ? 'rentalsReportPage.typeRentLate' : 'rentalsReportPage.typeRent') : row.kind === 'expense' ? t('rentalsReportPage.typeExpense') : t('rentalsReportPage.typeDeposit');
-    const kindColor = (row: ReportTransaction) => row.kind === 'expense' ? '#dc2626' : row.kind === 'rent' ? (row.late ? '#d97706' : '#16a34a') : '#0284c7';
-    // Late rent is amber so it stands apart from on-time (green) rent.
+        row.kind === 'rent' ? t('rentalsReportPage.typeRent') : row.kind === 'expense' ? t('rentalsReportPage.typeExpense') : t('rentalsReportPage.typeDeposit');
+    const kindColor = (row: ReportTransaction) => row.kind === 'expense' ? '#dc2626' : row.kind === 'rent' ? '#16a34a' : '#0284c7';
     const rowTone = (row: ReportTransaction) => row.kind === 'expense' ? 'text-red-600 dark:text-red-400'
         : row.kind === 'deposit' ? 'text-sky-600 dark:text-sky-400'
-        : row.late ? 'text-amber-600 dark:text-amber-400' : 'text-green-600 dark:text-green-400';
+        : 'text-green-600 dark:text-green-400';
 
     const emptyState = (
         <div className="text-center text-slate-500 dark:text-slate-400 text-sm py-6">
@@ -268,7 +264,7 @@ const RentalsReportPage: React.FC = () => {
                 key: r.id,
                 date: r.date,
                 title: r.label,
-                subtitle: r.late ? `${t('rentalsReportPage.typeRentLate')} · ${r.detail}` : r.detail,
+                subtitle: r.detail,
                 amount: r.amount,
                 tone: rowTone(r),
                 sign: '+',

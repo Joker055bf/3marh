@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Header from '../components/Header';
-import { getPaymentsByBuilding, getExpenses, getDeposits, getTenantByFlatNo, getTenantsByBuilding, findTenantForPayment, cleanFlatNo, isPaymentActiveAndValid } from '../services/dbService';
+import { getPaymentsByBuilding, getExpenses, getDeposits, getTenantByFlatNo, getTenantsByBuilding, findPaymentOwner, cleanFlatNo, isPaymentActiveAndValid } from '../services/dbService';
 import { Payment, Tenant } from '../types';
 import { useTranslation } from '../hooks/useTranslation';
 import { parseDate, formatDateForDisplay, formatDateForUi, formatDateForDisplayPadded } from '../utils/dateUtils';
@@ -113,9 +113,9 @@ const RentalsReportPage: React.FC = () => {
             return [];
         };
 
-        const tenantLabel = (flatNo: string) => {
-            const tnt = findTenantForPayment(allTenants, flatNo);
-            return tnt?.name || `${t('paymentsPage.flat')} ${cleanFlatNo(flatNo)}`;
+        const tenantLabel = (p: Payment) => {
+            const tnt = findPaymentOwner(allTenants, p);
+            return tnt?.name || `${t('paymentsPage.flat')} ${cleanFlatNo(p.tenantFlatNo)}`;
         };
 
         const due: DueRow[] = allPayments
@@ -124,7 +124,7 @@ const RentalsReportPage: React.FC = () => {
                 id: p.id,
                 date: p.dueDate,
                 amount: p.amount,
-                label: tenantLabel(p.tenantFlatNo),
+                label: tenantLabel(p),
                 detail: `${t('paymentsPage.flat')} ${cleanFlatNo(p.tenantFlatNo)} - ${t('paymentsPage.payment')} ${p.paymentNo}`,
                 status: p.isPaid ? 'paid' : ((p.paidAmount || 0) > 0 ? 'partial' : 'unpaid') as DueRow['status'],
                 paidAmount: p.isPaid ? p.amount : (p.paidAmount || 0),
@@ -142,7 +142,7 @@ const RentalsReportPage: React.FC = () => {
                     date: r.date,
                     amount: r.amount,
                     kind: 'rent',
-                    label: tenantLabel(p.tenantFlatNo),
+                    label: tenantLabel(p),
                     detail: `${t('paymentsPage.flat')} ${cleanFlatNo(p.tenantFlatNo)} - ${t('paymentsPage.payment')} ${p.paymentNo}`,
                 });
             });

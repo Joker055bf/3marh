@@ -369,6 +369,40 @@ export const findTenantForPayment = (tenants: Tenant[], flatNo: string): Tenant 
   return undefined;
 };
 
+/** True when the due date falls inside one of the tenant's previous (renewed) contracts. */
+const fitsPreviousContract = (tenant: Tenant, dueTime: number): boolean =>
+  (tenant.history || []).some(h => {
+    const hStart = parseDate(h.startDate);
+    if (!hStart) return false;
+    const hEnd = parseDate(h.terminationDate || calculateEndDate(h.startDate, Number(h.duration), h.durationUnit));
+    if (!hEnd) return false;
+    // If terminated, cannot be on or after termination date
+    if (h.terminationDate) {
+      const hTerm = parseDate(h.terminationDate);
+      if (hTerm && dueTime >= hTerm.getTime()) return false;
+    }
+    return dueTime >= hStart.getTime() && dueTime <= hEnd.getTime();
+  });
+
+/**
+ * The tenant a payment belongs to. Like findTenantForPayment, but a payment archived on renewal
+ * ("<unit>-old-<n>" with no tenant of that exact name) goes to the tenant whose previous contract
+ * covers its due date. That tenant may have since moved out and been archived under another
+ * "-old-" name, while a new tenant now holds the unit.
+ */
+export const findPaymentOwner = (tenants: Tenant[], payment: Payment): Tenant | undefined => {
+  const flatNo = payment.tenantFlatNo;
+  if (flatNo && flatNo.includes('-old-') && !tenants.some(t => t.flatNo === flatNo)) {
+    const due = parseDate(payment.dueDate);
+    if (due) {
+      const unit = cleanFlatNo(flatNo);
+      const owner = tenants.find(t => cleanFlatNo(t.flatNo) === unit && fitsPreviousContract(t, due.getTime()));
+      if (owner) return owner;
+    }
+  }
+  return findTenantForPayment(tenants, flatNo);
+};
+
 // --- ID Photos ---
 // tenant.idPhoto is either a reference "photo:<id>" (image stored in its own Firestore document)
 // or, for older records / when the upload failed, a small inline data URL.
@@ -797,7 +831,7 @@ export const isPaymentActiveAndValid = (payment: Payment, tenant?: Tenant, allTe
 
   let targetTenant = tenant;
   if (!targetTenant && allTenants) {
-    targetTenant = findTenantForPayment(allTenants, payment.tenantFlatNo);
+    targetTenant = findPaymentOwner(allTenants, payment);
   }
 
   // If no tenant record is found, cannot validate against contract dates
@@ -823,26 +857,8 @@ export const isPaymentActiveAndValid = (payment: Payment, tenant?: Tenant, allTe
     // An archived payment belongs to this tenant only if it falls inside one of their previous
     // contracts. A tenant with no previous contracts (e.g. a new tenant in a unit whose old tenant
     // was archived) never owns it, otherwise the old tenant's unpaid payments show up as theirs.
-    {
-      const validInHistory = (targetTenant.history || []).some(h => {
-        const hStart = parseDate(h.startDate);
-        if (!hStart) return false;
-        const hEffectiveEndStr = h.terminationDate || calculateEndDate(h.startDate, Number(h.duration), h.durationUnit);
-        const hEnd = parseDate(hEffectiveEndStr);
-        if (!hEnd) return false;
-
-        // If terminated, cannot be on or after termination date
-        if (h.terminationDate) {
-          const hTerm = parseDate(h.terminationDate);
-          if (hTerm && dueTime >= hTerm.getTime()) return false;
-        }
-
-        return dueTime >= hStart.getTime() && dueTime <= hEnd.getTime();
-      });
-
-      if (!validInHistory) {
-        return false;
-      }
+    if (!fitsPreviousContract(targetTenant, dueTime)) {
+      return false;
     }
   }
 

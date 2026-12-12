@@ -3,6 +3,7 @@ import { tr, isEnglish } from '../utils/tr';
 import { Icon, EmptyState } from '../components/ui';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import Modal from '../components/Modal';
+import ContractPayments from '../components/ContractPayments';
 import DatePickerModal from '../components/DatePickerModal';
 import { 
   getUpcomingOrOverduePayments, 
@@ -1282,6 +1283,7 @@ const BuildingPage: React.FC = () => {
                     <p className="col-span-2"><span className="font-semibold text-red-600">{t('tenantsPage.terminationDateLabelCard')}:</span> {formatDateForUi(contract.terminationDate, 'N/A', '-')}</p>
                   )}
                 </div>
+                <ContractPayments tenant={historyTenant} contractIndex={historyTenant.history!.length - 1 - index} />
               </div>
             ))
           ) : (

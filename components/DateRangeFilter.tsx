@@ -60,13 +60,10 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         setShowDatePicker(true);
     };
 
-    const handleDateSelect = (date: Date) => {
+    const handleRangeSelect = (start: Date, end: Date) => {
         setActiveQuick(null);
-        if (activeDateField === 'from') {
-            onFromDateChange(formatDateForInput(date));
-        } else if (activeDateField === 'to') {
-            onToDateChange(formatDateForInput(date));
-        }
+        onFromDateChange(formatDateForInput(start));
+        onToDateChange(formatDateForInput(end));
         setShowDatePicker(false);
         setActiveDateField(null);
     };
@@ -143,9 +140,11 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
             <DatePickerModal
                 isOpen={showDatePicker}
                 onClose={() => setShowDatePicker(false)}
-                onSelect={handleDateSelect}
-                initialDate={activeDateField === 'from' && fromDate ? parseDate(fromDate) : (activeDateField === 'to' && toDate ? parseDate(toDate) : undefined)}
-                title={activeDateField === 'from' ? t('dateFilter.modalStartTitle') : t('dateFilter.modalEndTitle')}
+                onSelect={() => {}}
+                range
+                initialRange={{ from: from || undefined, to: to || undefined }}
+                initialField={activeDateField || 'from'}
+                onSelectRange={handleRangeSelect}
             />
         </div>
     );

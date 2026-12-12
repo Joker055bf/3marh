@@ -4,6 +4,7 @@ import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout';
 import Header from '../components/Header';
 import Modal from '../components/Modal';
+import ContractPayments from '../components/ContractPayments';
 import DatePickerModal from '../components/DatePickerModal';
 import { getTenantsByBuilding, terminateContract, deleteTenant, verifyPassword, cleanFlatNo, getDisplayFlatNo, getPaymentsForTenant } from '../services/dbService';
 import { Tenant } from '../types';
@@ -491,6 +492,7 @@ const TenantsPage: React.FC = () => {
                     <p className="col-span-2"><span className="font-semibold text-red-600">{t('tenantsPage.terminationDateLabelCard')}:</span> {formatDateForUi(contract.terminationDate, 'N/A', '-')}</p>
                   )}
                 </div>
+                <ContractPayments tenant={historyTenant} contractIndex={historyTenant.history!.length - 1 - index} />
               </div>
             ))
           ) : null}

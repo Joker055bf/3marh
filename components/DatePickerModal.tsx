@@ -9,7 +9,15 @@ interface DatePickerModalProps {
     onSelect: (date: Date) => void;
     initialDate?: Date;
     title?: string;
+    // Range mode: pick "from" then "to" in the same calendar.
+    range?: boolean;
+    initialRange?: { from?: Date; to?: Date };
+    initialField?: 'from' | 'to';
+    onSelectRange?: (from: Date, to: Date) => void;
 }
+
+const dayKey = (d: Date | null | undefined) => d ? d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate() : 0;
+const atNoon = (d: Date) => { const c = new Date(d); c.setHours(12, 0, 0, 0); return c; };
 
 
 interface YearListProps {
@@ -59,10 +67,13 @@ const YearList: React.FC<YearListProps> = ({ years, selectedYear, onSelect, onBa
     );
 };
 
-const DatePickerModal: React.FC<DatePickerModalProps> = ({ isOpen, onClose, onSelect, initialDate, title }) => {
+const DatePickerModal: React.FC<DatePickerModalProps> = ({ isOpen, onClose, onSelect, initialDate, title, range = false, initialRange, initialField = 'from', onSelectRange }) => {
     const [selectedDate, setSelectedDate] = useState<Date>(initialDate || new Date());
     const [viewDate, setViewDate] = useState<Date>(initialDate || new Date());
     const [viewMode, setViewMode] = useState<'date' | 'year'>('date');
+    const [rangeFrom, setRangeFrom] = useState<Date | null>(null);
+    const [rangeTo, setRangeTo] = useState<Date | null>(null);
+    const [editing, setEditing] = useState<'from' | 'to'>('from');
 
     useEffect(() => {
         if (isOpen) {
@@ -71,8 +82,19 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({ isOpen, onClose, onSe
             d.setHours(12, 0, 0, 0);
             setSelectedDate(d);
             setViewDate(d);
+            setViewMode('date');
+            if (range) {
+                const f = initialRange?.from ? atNoon(initialRange.from) : null;
+                const t = initialRange?.to ? atNoon(initialRange.to) : null;
+                setRangeFrom(f);
+                setRangeTo(t);
+                const field = initialField === 'to' && f ? 'to' : 'from';
+                setEditing(field);
+                setViewDate((field === 'to' ? t || f : f) || atNoon(new Date()));
+            }
         }
-    }, [isOpen, initialDate]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen]);
 
     const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
 
@@ -84,6 +106,19 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({ isOpen, onClose, onSe
 
     const handleDaySelect = (day: number) => {
         const newDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), day, 12, 0, 0, 0);
+        if (range) {
+            if (editing === 'from' || !rangeFrom) {
+                setRangeFrom(newDate);
+                if (rangeTo && dayKey(rangeTo) < dayKey(newDate)) setRangeTo(null);
+                setEditing('to');
+            } else if (dayKey(newDate) < dayKey(rangeFrom)) {
+                // Tapped before the start: that day becomes the new start.
+                setRangeFrom(newDate);
+            } else {
+                setRangeTo(newDate);
+            }
+            return;
+        }
         setSelectedDate(newDate);
     };
 
@@ -101,6 +136,12 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({ isOpen, onClose, onSe
     };
 
     const handleConfirm = () => {
+        if (range) {
+            if (!rangeFrom) return;
+            onSelectRange?.(rangeFrom, rangeTo || rangeFrom);
+            onClose();
+            return;
+        }
         onSelect(selectedDate);
         onClose();
     };
@@ -146,6 +187,23 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({ isOpen, onClose, onSe
                 <div className="grid grid-cols-7 gap-1 text-center">
                     {blanks.map((_, i) => <div key={`blank-${i}`} />)}
                     {days.map(d => {
+                        const key = year * 10000 + month * 100 + d;
+                        if (range) {
+                            const isEdge = key === dayKey(rangeFrom) || key === dayKey(rangeTo);
+                            const inside = !!rangeFrom && !!rangeTo && key > dayKey(rangeFrom) && key < dayKey(rangeTo);
+                            return (
+                                <div
+                                    key={d}
+                                    onClick={() => handleDaySelect(d)}
+                                    className={`w-9 h-9 flex items-center justify-center rounded-xl cursor-pointer mx-auto text-sm transition-colors ${
+                                        isEdge ? 'bg-slate-950 dark:bg-white dark:text-slate-950 text-white font-bold shadow-glow'
+                                        : inside ? 'bg-slate-200/80 dark:bg-slate-700 text-slate-900 dark:text-white font-bold'
+                                        : 'hover:bg-blue-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'}`}
+                                >
+                                    {d}
+                                </div>
+                            );
+                        }
                         const isSelected =
                             selectedDate.getDate() === d &&
                             selectedDate.getMonth() === month &&
@@ -190,17 +248,44 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({ isOpen, onClose, onSe
                         onClick={() => setViewMode(prev => prev === 'year' ? 'date' : 'year')}
                         className={`text-sm font-medium mb-1 text-right cursor-pointer transition-colors flex items-center justify-end gap-1 ${viewMode === 'year' ? 'text-white font-bold' : 'text-white/70 hover:text-white'}`}
                     >
-                        <span>{selectedDate.getFullYear()}</span>
+                        <span>{range ? viewDate.getFullYear() : selectedDate.getFullYear()}</span>
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className={`w-4 h-4 transition-transform ${viewMode === 'year' ? 'rotate-180' : ''}`}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                         </svg>
                     </div>
+                    {range ? (
+                        <div className="grid grid-cols-2 gap-2 mt-1">
+                            {(['from', 'to'] as const).map(field => {
+                                const value = field === 'from' ? rangeFrom : rangeTo;
+                                const active = editing === field;
+                                return (
+                                    <button
+                                        key={field}
+                                        type="button"
+                                        onClick={() => {
+                                            if (field === 'to' && !rangeFrom) return;
+                                            setEditing(field);
+                                            setViewMode('date');
+                                            if (value) setViewDate(value);
+                                        }}
+                                        className={`rounded-2xl px-3 py-2 text-right transition-colors border ${active ? 'bg-white/20 border-white/70' : 'bg-white/5 border-white/15 hover:bg-white/10'}`}
+                                    >
+                                        <span className="block text-[11px] font-bold text-white/70">{field === 'from' ? (isEnglish() ? 'From' : 'من') : (isEnglish() ? 'To' : 'إلى')}</span>
+                                        <span className="block font-display text-base font-semibold text-white">
+                                            {value ? `${value.getDate()} ${getMonthName(value)}` : tr('اختر يوم')}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    ) : (
                     <div
                         onClick={() => setViewMode('date')}
                         className={`font-display text-2xl font-semibold text-right cursor-pointer transition-colors ${viewMode === 'date' ? 'text-white' : 'text-white/60 hover:text-white'}`}
                     >
                         {getDayName(selectedDate)}{isEnglish() ? ',' : '،'} {selectedDate.getDate()} {getMonthName(selectedDate)}
                     </div>
+                    )}
                 </div>
 
                 {/* Body */}
@@ -239,7 +324,7 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({ isOpen, onClose, onSe
                     <button onClick={onClose} className="btn-soft px-5 py-2.5 rounded-xl text-sm">
                         {tr('إلغاء')}
                     </button>
-                    <button onClick={handleConfirm} className="btn-primary px-6 py-2.5 rounded-xl text-sm">
+                    <button onClick={handleConfirm} disabled={range && !rangeFrom} className="btn-primary px-6 py-2.5 rounded-xl text-sm disabled:opacity-50">
                         {tr('تعيين')}
                     </button>
                 </div>

@@ -750,6 +750,24 @@ export const getPaymentsForTenant = (building: string, flatNo: string): Payment[
   return buildingPayments.filter(p => p.tenantFlatNo === flatNo).sort((a, b) => a.paymentNo - b.paymentNo);
 };
 
+/** Payments of one of a tenant's previous contracts (they are archived under "<unit>-old-<n>"). */
+export const getPaymentsForContract = (tenant: Tenant, contract: Contract): Payment[] => {
+  const start = parseDate(contract.startDate)?.getTime();
+  const end = parseDate(contract.terminationDate || calculateEndDate(contract.startDate, Number(contract.duration), contract.durationUnit))?.getTime();
+  if (!start || !end) return [];
+  const unit = cleanFlatNo(tenant.flatNo);
+  const tenants = getTenantsByBuilding(tenant.building);
+  return getPaymentsByBuilding(tenant.building)
+    .filter(p => {
+      if (cleanFlatNo(p.tenantFlatNo) !== unit) return false;
+      const due = parseDate(p.dueDate)?.getTime();
+      if (!due || due < start || due > end) return false;
+      if (contract.terminationDate && due >= end) return false;
+      return findPaymentOwner(tenants, p)?.flatNo === tenant.flatNo;
+    })
+    .sort((a, b) => (parseDate(a.dueDate)?.getTime() || 0) - (parseDate(b.dueDate)?.getTime() || 0));
+};
+
 export const updatePaymentStatus = (paymentId: string, isPaid: boolean, paidAmount?: number): void => {
   let payments = getAllPayments();
   const paymentIndex = payments.findIndex(p => p.id === paymentId);

@@ -26,6 +26,8 @@ interface ReportTransaction {
     kind: 'rent' | 'expense' | 'deposit';
     label: string;
     detail: string;
+    // Rent received after its due date.
+    late?: boolean;
 }
 
 interface DueRow {
@@ -142,6 +144,7 @@ const RentalsReportPage: React.FC = () => {
                     date: r.date,
                     amount: r.amount,
                     kind: 'rent',
+                    late: (parseDate(r.date)?.getTime() || 0) > (parseDate(p.dueDate)?.getTime() || 0),
                     label: tenantLabel(p),
                     detail: `${t('paymentsPage.flat')} ${cleanFlatNo(p.tenantFlatNo)} - ${t('paymentsPage.payment')} ${p.paymentNo}`,
                 });
@@ -188,9 +191,13 @@ const RentalsReportPage: React.FC = () => {
 
     const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
 
-    const kindLabel = (kind: ReportTransaction['kind']) =>
-        kind === 'rent' ? t('rentalsReportPage.typeRent') : kind === 'expense' ? t('rentalsReportPage.typeExpense') : t('rentalsReportPage.typeDeposit');
-    const kindColor = (kind: ReportTransaction['kind']) => kind === 'expense' ? '#dc2626' : kind === 'rent' ? '#16a34a' : '#0284c7';
+    const kindLabel = (row: ReportTransaction) =>
+        row.kind === 'rent' ? t(row.late ? 'rentalsReportPage.typeRentLate' : 'rentalsReportPage.typeRent') : row.kind === 'expense' ? t('rentalsReportPage.typeExpense') : t('rentalsReportPage.typeDeposit');
+    const kindColor = (row: ReportTransaction) => row.kind === 'expense' ? '#dc2626' : row.kind === 'rent' ? (row.late ? '#d97706' : '#16a34a') : '#0284c7';
+    // Late rent is amber so it stands apart from on-time (green) rent.
+    const rowTone = (row: ReportTransaction) => row.kind === 'expense' ? 'text-red-600 dark:text-red-400'
+        : row.kind === 'deposit' ? 'text-sky-600 dark:text-sky-400'
+        : row.late ? 'text-amber-600 dark:text-amber-400' : 'text-green-600 dark:text-green-400';
 
     const emptyState = (
         <div className="text-center text-slate-500 dark:text-slate-400 text-sm py-6">
@@ -221,11 +228,11 @@ const RentalsReportPage: React.FC = () => {
                             <tr key={row.id}>
                                 <td style={{ ...cellStyle, fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' }}>{formatDateForDisplayPadded(row.date, '', '-')}</td>
                                 <td style={cellStyle}>{row.label}</td>
-                                <td style={{ ...cellStyle, color: kindColor(row.kind), fontWeight: 'bold' }}>
-                                    {kindLabel(row.kind)}
+                                <td style={{ ...cellStyle, color: kindColor(row), fontWeight: 'bold' }}>
+                                    {kindLabel(row)}
                                     {row.detail && <div style={{ fontWeight: 'normal', color: '#64748b', fontSize: '0.8rem' }}>{row.detail}</div>}
                                 </td>
-                                <td style={{ ...cellStyle, fontWeight: 'bold', fontFamily: 'Inter, sans-serif', color: kindColor(row.kind) }}>
+                                <td style={{ ...cellStyle, fontWeight: 'bold', fontFamily: 'Inter, sans-serif', color: kindColor(row) }}>
                                     {row.amount.toFixed(2)}
                                 </td>
                             </tr>
@@ -261,9 +268,9 @@ const RentalsReportPage: React.FC = () => {
                 key: r.id,
                 date: r.date,
                 title: r.label,
-                subtitle: r.detail,
+                subtitle: r.late ? `${t('rentalsReportPage.typeRentLate')} · ${r.detail}` : r.detail,
                 amount: r.amount,
-                tone: 'text-green-600 dark:text-green-400',
+                tone: rowTone(r),
                 sign: '+',
             })),
         },
@@ -332,9 +339,9 @@ const RentalsReportPage: React.FC = () => {
         key: r.id,
         date: r.date,
         title: r.label,
-        subtitle: `${kindLabel(r.kind)}${r.detail ? ` · ${r.detail}` : ''}`,
+        subtitle: `${kindLabel(r)}${r.detail ? ` · ${r.detail}` : ''}`,
         amount: r.amount,
-        tone: r.kind === 'rent' ? 'text-green-600 dark:text-green-400' : r.kind === 'expense' ? 'text-red-600 dark:text-red-400' : 'text-sky-600 dark:text-sky-400',
+        tone: rowTone(r),
         sign: r.kind === 'expense' ? '-' : '+',
     }));
 

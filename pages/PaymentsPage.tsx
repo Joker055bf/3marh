@@ -3,7 +3,7 @@ import { tr } from '../utils/tr';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { createRoot } from 'react-dom/client';
 import Layout from '../components/Layout';
-import { getTenantByFlatNo, getPaymentsForTenant, updatePaymentStatus } from '../services/dbService';
+import { getTenantByFlatNo, getPaymentsForTenant, getPaymentsForContract, updatePaymentStatus } from '../services/dbService';
 import { Tenant, Payment } from '../types';
 import PrintableReceipt from '../components/PrintableReceipt';
 import PrintableTenantStatement from '../components/PrintableTenantStatement';
@@ -22,7 +22,7 @@ import jsPDF from 'jspdf';
 const PaymentsPage: React.FC = () => {
     const { buildingName, flatNo } = useParams<{ buildingName: string; flatNo: string }>();
     const navigate = useNavigate();
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const decodedBuildingName = buildingName ? decodeURIComponent(buildingName) : '';
     const { t } = useTranslation();
     const { isOwner, can, canAccessBuilding, canAccessUnit } = usePermissions();
@@ -35,6 +35,10 @@ const PaymentsPage: React.FC = () => {
         : `/${buildingName}`;
 
     const [tenant, setTenant] = useState<Tenant | undefined>(undefined);
+    // ?contract=<n>: show the payments of the tenant's n-th previous contract (index into tenant.history).
+    const contractParam = searchParams.get('contract');
+    const contractIndex = contractParam !== null && contractParam !== '' ? Number(contractParam) : null;
+    const [isContractPickerOpen, setContractPickerOpen] = useState(false);
     const [isLoaded, setIsLoaded] = useState(false);
     const [payments, setPayments] = useState<Payment[]>([]);
     const [forceUpdate, setForceUpdate] = useState(0);
@@ -68,11 +72,32 @@ const PaymentsPage: React.FC = () => {
 
     useEffect(() => {
         if (decodedBuildingName && flatNo) {
-            setTenant(getTenantByFlatNo(decodedBuildingName, flatNo));
-            setPayments(getPaymentsForTenant(decodedBuildingName, flatNo));
+            const found = getTenantByFlatNo(decodedBuildingName, flatNo);
+            setTenant(found);
+            const oldContract = found && contractIndex !== null ? found.history?.[contractIndex] : undefined;
+            setPayments(oldContract ? getPaymentsForContract(found!, oldContract) : getPaymentsForTenant(decodedBuildingName, flatNo));
         }
         setIsLoaded(true);
-    }, [decodedBuildingName, flatNo, forceUpdate]);
+    }, [decodedBuildingName, flatNo, forceUpdate, contractIndex]);
+
+    const viewedContract = tenant && contractIndex !== null ? tenant.history?.[contractIndex] : undefined;
+    // The contract on screen: the current one, or the previous one picked with ?contract=.
+    const viewTenant: Tenant | undefined = tenant && viewedContract ? {
+        ...tenant,
+        contractNo: viewedContract.contractNo,
+        startDate: viewedContract.startDate,
+        duration: viewedContract.duration,
+        durationUnit: viewedContract.durationUnit,
+        amount: viewedContract.amount,
+        paymentsCount: viewedContract.paymentsCount,
+        terminationDate: viewedContract.terminationDate,
+    } : tenant;
+    const showContract = (index: number | null) => {
+        const next = new URLSearchParams(searchParams);
+        if (index === null) next.delete('contract'); else next.set('contract', String(index));
+        setSearchParams(next, { replace: true });
+        setContractPickerOpen(false);
+    };
 
     const handleStatusChange = (payment: Payment, isPaid: boolean) => {
         if (isPaid) {
@@ -206,6 +231,7 @@ const PaymentsPage: React.FC = () => {
         document.body.appendChild(container);
 
         const root = createRoot(contentWrapper);
+        const tenant = viewTenant;
         if (tenant) {
             const terminationTime = tenant.terminationDate ? parseDate(tenant.terminationDate)?.getTime() : undefined;
             const contractEndTime = tenant.startDate ? parseDate(calculateEndDate(tenant.startDate, Number(tenant.duration), tenant.durationUnit))?.getTime() : undefined;
@@ -308,8 +334,9 @@ const PaymentsPage: React.FC = () => {
         );
     }
 
-    const terminationTime = tenant.terminationDate ? parseDate(tenant.terminationDate)?.getTime() : undefined;
-    const contractEndTime = tenant.startDate ? parseDate(calculateEndDate(tenant.startDate, Number(tenant.duration), tenant.durationUnit))?.getTime() : undefined;
+    const shown = viewTenant || tenant;
+    const terminationTime = shown.terminationDate ? parseDate(shown.terminationDate)?.getTime() : undefined;
+    const contractEndTime = shown.startDate ? parseDate(calculateEndDate(shown.startDate, Number(shown.duration), shown.durationUnit))?.getTime() : undefined;
     const isCancelledPayment = (payment: Payment) => {
         const dueTime = parseDate(payment.dueDate)?.getTime();
         if (!dueTime) return false;
@@ -321,7 +348,12 @@ const PaymentsPage: React.FC = () => {
     const totalDue = activePayments.reduce((sum, p) => sum + p.amount, 0);
     const totalCollected = activePayments.reduce((sum, p) => sum + (p.isPaid ? p.amount : (p.paidAmount || 0)), 0);
     const collectedPercent = totalDue > 0 ? Math.min(100, (totalCollected / totalDue) * 100) : 0;
-    const effectiveRentAmount = tenant.terminationDate ? totalDue : tenant.amount;
+    const effectiveRentAmount = shown.terminationDate ? totalDue : shown.amount;
+    // Previous contracts are view-only: no paid/unpaid switch.
+    const canToggle = canHandlePayments && !viewedContract;
+    const history = tenant.history || [];
+    const contractRange = (startDate: string, duration: number, unit?: 'months' | 'years', terminationDate?: string) =>
+        `${formatDateForDisplayPadded(startDate, '', '/')} - ${formatDateForDisplayPadded(terminationDate || calculateEndDate(startDate, Number(duration), unit), '', '/')}`;
 
     return (
         <Layout>
@@ -344,11 +376,52 @@ const PaymentsPage: React.FC = () => {
                         </h1>
                     </div>
 
-                    {/* Left side: Empty or for future use */}
+                    {/* Left side: previous contracts */}
                     <div className="flex items-center gap-2">
+                        {history.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={() => history.length === 1 && contractIndex === null ? showContract(0) : setContractPickerOpen(true)}
+                                className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-900/30 dark:border-purple-800 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/50"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                {tr('الدفعات السابقة')}
+                            </button>
+                        )}
                     </div>
                 </div>
             </header>
+
+            {viewedContract && (
+                <div className="px-4 mb-3">
+                    <div className="flex items-center justify-between gap-3 rounded-2xl px-4 py-3 bg-purple-50 border border-purple-200 text-purple-800 dark:bg-purple-900/30 dark:border-purple-800 dark:text-purple-200">
+                        <div className="min-w-0">
+                            <p className="text-sm font-bold">{tr('دفعات العقد السابق')} {contractIndex! + 1}</p>
+                            <p className="text-xs font-inter opacity-80" style={{ direction: 'ltr', textAlign: 'right' }}>{contractRange(viewedContract.startDate, viewedContract.duration, viewedContract.durationUnit, viewedContract.terminationDate)}</p>
+                        </div>
+                        <button type="button" onClick={() => showContract(null)} className="flex-none rounded-xl px-3 py-2 text-xs font-bold bg-white text-purple-700 border border-purple-200 dark:bg-slate-900 dark:text-purple-300 dark:border-purple-800">
+                            {tr('العقد الحالي')}
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            <Modal isOpen={isContractPickerOpen} onClose={() => setContractPickerOpen(false)} title={tr('الدفعات السابقة')}>
+                <div className="space-y-2">
+                    <button type="button" onClick={() => showContract(null)} className={`w-full text-right rounded-2xl px-4 py-3 border ${contractIndex === null ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900' : 'bg-slate-50 border-slate-200 dark:bg-slate-800 dark:border-slate-700'}`}>
+                        <span className="block text-sm font-bold">{tr('العقد الحالي')}</span>
+                        <span className="block text-xs font-inter opacity-70" style={{ direction: 'ltr', textAlign: 'right' }}>{contractRange(tenant.startDate, tenant.duration, tenant.durationUnit, tenant.terminationDate)}</span>
+                    </button>
+                    {history.map((c, i) => i).reverse().map(i => (
+                        <button key={i} type="button" onClick={() => showContract(i)} className={`w-full text-right rounded-2xl px-4 py-3 border ${contractIndex === i ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900' : 'bg-slate-50 border-slate-200 dark:bg-slate-800 dark:border-slate-700'}`}>
+                            <span className="block text-sm font-bold">{t('tenantForm.contractLabel')} {i + 1}</span>
+                            <span className="block text-xs font-inter opacity-70" style={{ direction: 'ltr', textAlign: 'right' }}>{contractRange(history[i].startDate, history[i].duration, history[i].durationUnit, history[i].terminationDate)}</span>
+                        </button>
+                    ))}
+                </div>
+            </Modal>
 
             <div className="px-4 mb-5">
                 <div className="brand-hero relative overflow-hidden rounded-[1.75rem] p-4 text-white shadow-lift animate-scale-in">
@@ -407,6 +480,10 @@ const PaymentsPage: React.FC = () => {
                 <ul className="space-y-4 stagger">
                     {payments.map((payment) => {
                         const isCancelled = isCancelledPayment(payment);
+                        // Paid (in full or in part) after the due date: shown in amber instead of green.
+                        const dueTime = parseDate(payment.dueDate)?.getTime() || 0;
+                        const isLatePart = (date: string) => (parseDate(date)?.getTime() || 0) > dueTime;
+                        const paidLate = (payment.partialHistory || []).some(h => h.amount > 0 && isLatePart(h.date));
 
                         return (
                             <li key={payment.id} data-unpaid={!payment.isPaid && !isCancelled ? 'true' : 'false'} className="p-4 surface rounded-[1.5rem] transition-all duration-200">
@@ -462,7 +539,10 @@ const PaymentsPage: React.FC = () => {
                                                                     {parts.map((h, idx) => (
                                                                         <div key={idx} className="flex justify-between items-center gap-2 pr-4">
                                                                             <span className="text-slate-500 font-inter" style={{ direction: 'ltr' }}>{formatDateForDisplayPadded(h.date, '', '/')}</span>
-                                                                            <span className="font-bold text-orange-600 dark:text-orange-400">+{h.amount.toFixed(2)}</span>
+                                                                            <span className={`font-bold ${isLatePart(h.date) ? 'text-amber-600 dark:text-amber-400' : 'text-orange-600 dark:text-orange-400'}`}>
+                                                                                {isLatePart(h.date) && <span className="ml-1 rtl:ml-0 rtl:mr-1 text-[10px] rounded-full px-1.5 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">{t('paymentsPage.late')}</span>}
+                                                                                +{h.amount.toFixed(2)}
+                                                                            </span>
                                                                         </div>
                                                                     ))}
                                                                 </div>
@@ -482,9 +562,11 @@ const PaymentsPage: React.FC = () => {
                                             })()}
                                         </div>
                                         <div className="flex-none flex flex-col items-center gap-2">
-                                            <div className={`text-xs font-bold ${!isCancelled && canHandlePayments ? 'cursor-pointer' : ''}`} onClick={() => { if (!isCancelled && canHandlePayments) handleStatusChange(payment, !payment.isPaid); }}>
+                                            <div className={`text-xs font-bold ${!isCancelled && canToggle ? 'cursor-pointer' : ''}`} onClick={() => { if (!isCancelled && canToggle) handleStatusChange(payment, !payment.isPaid); }}>
                                                 {isCancelled ? (
                                                     <span className="inline-block whitespace-nowrap rounded-full px-2.5 py-1 bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300">{t('paymentsPage.cancelled')}</span>
+                                                ) : payment.isPaid && paidLate ? (
+                                                    <span className="inline-block whitespace-nowrap rounded-full px-2.5 py-1 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">{t('paymentsPage.paidLate')}</span>
                                                 ) : payment.isPaid ? (
                                                     <span className="inline-block whitespace-nowrap rounded-full px-2.5 py-1 tile-mint">{t('paymentsPage.paid')}</span>
                                                 ) : (
@@ -494,11 +576,11 @@ const PaymentsPage: React.FC = () => {
 
                                             {!isCancelled && (
                                                 <div className="flex flex-col items-center gap-2">
-                                                    <label className={`relative ${canHandlePayments ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'}`}>
+                                                    {!viewedContract && <label className={`relative ${canHandlePayments ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'}`}>
                                                         <input type="checkbox" className="sr-only" checked={payment.isPaid} disabled={!canHandlePayments} onChange={(e) => handleStatusChange(payment, e.target.checked)} />
-                                                        <div className={`block w-12 h-7 rounded-full transition-colors ${payment.isPaid ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}`}></div>
+                                                        <div className={`block w-12 h-7 rounded-full transition-colors ${payment.isPaid ? (paidLate ? 'bg-amber-500' : 'bg-emerald-500') : 'bg-slate-200 dark:bg-slate-700'}`}></div>
                                                         <div className={`dot absolute left-1 top-1 bg-white w-5 h-5 rounded-full transition-transform ${payment.isPaid ? 'transform translate-x-5' : ''}`}></div>
-                                                    </label>
+                                                    </label>}
 
                                                     {payment.isPaid && isOwner && (
                                                         <button

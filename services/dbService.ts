@@ -803,8 +803,15 @@ export const isPaymentActiveAndValid = (payment: Payment, tenant?: Tenant, allTe
   // If no tenant record is found, cannot validate against contract dates
   if (!targetTenant) return false;
 
+  // A previous tenant moved out when a new one came in: their record and payments were both
+  // renamed to "<unit>-old-<n>", so they own these payments and are checked against their own
+  // contract below, like a normal tenant. The renewal rules only apply to payments archived
+  // under a tenant who still holds the unit (found through the clean unit number).
+  const isArchivedPayment = payment.tenantFlatNo.includes('-old-');
+  const ownsArchivedPayment = isArchivedPayment && targetTenant.flatNo === payment.tenantFlatNo;
+
   // 1. Check if archived unit (-old-)
-  if (payment.tenantFlatNo.includes('-old-')) {
+  if (isArchivedPayment && !ownsArchivedPayment) {
     // If there is an active/newer contract on this unit, payment cannot be >= its startDate
     if (targetTenant.startDate) {
       const curStart = parseDate(targetTenant.startDate);
@@ -840,7 +847,7 @@ export const isPaymentActiveAndValid = (payment: Payment, tenant?: Tenant, allTe
   }
 
   // 2. Check current contract startDate
-  if (!payment.tenantFlatNo.includes('-old-') && targetTenant.startDate) {
+  if ((!isArchivedPayment || ownsArchivedPayment) && targetTenant.startDate) {
     const start = parseDate(targetTenant.startDate);
     if (start && dueTime < start.getTime()) {
       return false;

@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Bell, Building, CalendarDays, ChevronLeft, ClipboardList, LayoutGrid, Plus, Search, Share2 } from 'lucide-react';
 import { tr, isEnglish } from '../utils/tr';
 import { Icon, EmptyState } from '../components/ui';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import Modal from '../components/Modal';
 import ContractPayments from '../components/ContractPayments';
+import { TenantInfoSheet, TenantsListSheet } from '../components/PrintableTenantSheets';
 import DatePickerModal from '../components/DatePickerModal';
 import { 
   getUpcomingOrOverduePayments, 
@@ -498,9 +500,7 @@ const BuildingPage: React.FC = () => {
               className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
               title={tr('رجوع')}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5 rtl:rotate-180 transform">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-              </svg>
+              <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" strokeWidth={2.5} aria-hidden="true" />
             </button>
             <h1 className="font-display text-xl md:text-2xl font-bold text-slate-950 dark:text-white truncate max-w-[150px] md:max-w-[300px]">
               {decodedBuildingName}
@@ -515,9 +515,7 @@ const BuildingPage: React.FC = () => {
                 aria-label={tr('التنبيهات')}
                 className="icon-btn relative bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-                </svg>
+                <Bell className="w-5 h-5" aria-hidden="true" />
                 {totalAlertsCount > 0 && (
                   <span className="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center border-2 border-white dark:border-slate-800 shadow-sm animate-pulse">
                     {totalAlertsCount}
@@ -532,9 +530,7 @@ const BuildingPage: React.FC = () => {
                 className="btn-primary h-10 px-4 py-0 rounded-full gap-1.5"
                 title={tr('إضافة مستأجر')}
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
+                <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
                 <span className="text-sm font-bold">{tr('إضافة')}</span>
               </button>
             )}
@@ -724,27 +720,21 @@ const BuildingPage: React.FC = () => {
           
           {(canViewReports || canViewExpenses) && (
             <button onClick={() => setIsFinanceMenuOpen(true)} className="flex-1 flex flex-col items-center justify-center h-full text-slate-500 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white transition-colors group relative">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6 mb-1 group-hover:scale-110 transition-transform">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
-              </svg>
+              <LayoutGrid className="w-6 h-6 mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
               <span className="text-[10px] font-bold">{tr('المالية')}</span>
             </button>
           )}
 
           {canViewInquiry && (
             <button onClick={() => setIsInquiryModalOpen(true)} className="flex-1 flex flex-col items-center justify-center h-full text-slate-500 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white transition-colors group relative">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6 mb-1 group-hover:scale-110 transition-transform">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-              </svg>
+              <Search className="w-6 h-6 mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
               <span className="text-[10px] font-bold">{tr('الاستعلام')}</span>
             </button>
           )}
 
           {canViewEvents && (
             <button onClick={() => navigate(`/${buildingName}/events`)} className="flex-1 flex flex-col items-center justify-center h-full text-slate-500 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white transition-colors group relative">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6 mb-1 group-hover:scale-110 transition-transform">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-              </svg>
+              <ClipboardList className="w-6 h-6 mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
               <span className="text-[10px] font-bold">{tr('الأحداث')}</span>
             </button>
           )}
@@ -756,9 +746,7 @@ const BuildingPage: React.FC = () => {
               onClick={isOwner ? handleEditStats : () => setIsViewUnitsModalOpen(true)}
               className={`flex-1 flex flex-col items-center justify-center h-full text-slate-500 transition-colors group relative hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer`}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6 mb-1 group-hover:scale-110 transition-transform">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
-              </svg>
+              <Building className="w-6 h-6 mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
               <span className="text-[10px] font-bold">{tr('الوحدات')}</span>
               <span className="absolute top-1 ml-6 bg-slate-950 dark:bg-white dark:text-slate-950 text-white text-[9px] font-extrabold px-1.5 rounded-full shadow-sm">{stats.totalUnits}</span>
             </button>
@@ -869,9 +857,7 @@ const BuildingPage: React.FC = () => {
                             </span>
                           </div>
                           <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-2.5 flex items-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0h18" />
-                            </svg>
+                            <CalendarDays className="w-4 h-4" aria-hidden="true" />
                             {t('buildingPage.paymentDueOn')} <span dir="ltr" className="font-inter">{formatDateForDisplayPadded(p.dueDate, '', '/')}</span>
                           </p>
                         </li>
@@ -955,9 +941,7 @@ const BuildingPage: React.FC = () => {
                           </div>
                           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                              <p className="text-sm font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
-                               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                                 <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0h18" />
-                               </svg>
+                               <CalendarDays className="w-4 h-4" aria-hidden="true" />
                                <span dir="ltr" className="font-inter">{formatDateForDisplayPadded(p.dueDate, '', '/')}</span>
                              </p>
                              <div className="flex items-center gap-3 text-xs font-bold bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-full">
@@ -1199,9 +1183,7 @@ const BuildingPage: React.FC = () => {
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                       </svg>
                     ) : (
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
-                      </svg>
+                      <Share2 className="w-5 h-5" aria-hidden="true" />
                     )}
                   </button>}
                 </div>
@@ -1235,9 +1217,7 @@ const BuildingPage: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
-                  </svg>
+                  <Share2 className="w-5 h-5" aria-hidden="true" />
                   {t('tenantsPage.shareAll')}
                 </>
               )}
@@ -1355,9 +1335,7 @@ const BuildingPage: React.FC = () => {
             </label>
             <div className="relative" style={{ direction: 'ltr' }}>
               <div className="absolute inset-y-0 start-0 flex items-center ps-4 pointer-events-none z-10">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-slate-400">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0h18" />
-                </svg>
+                <CalendarDays className="w-5 h-5 text-slate-400" aria-hidden="true" />
               </div>
               <div
                 onClick={() => setShowDatePicker(true)}
@@ -1441,181 +1419,17 @@ const BuildingPage: React.FC = () => {
       {/* Hidden Print Areas */}
       <div style={{ position: 'absolute', top: '-9999px', left: '-9999px' }}>
         {tenantToPrint && (
-          <div ref={printRef} style={{
-            direction: isEnglish() ? 'ltr' : 'rtl',
-            fontFamily: isEnglish() ? 'Inter, sans-serif' : 'Cairo, sans-serif',
-            padding: '2.5rem',
-            backgroundColor: '#fff',
-            color: '#1e293b',
-            width: '800px',
-            border: '2px solid #004466',
-            minHeight: '1120px',
-            display: 'flex',
-            flexDirection: 'column',
-            boxSizing: 'border-box',
-          }}>
-            <header style={{ textAlign: 'center', marginBottom: '3rem' }}>
-              <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#1e293b', marginBottom: '1rem' }}>{t('tenantsPage.inquiryTitle')}</h1>
-              <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#004466' }}>
-                {`${t('printableReceipt.building')} (${tenantToPrint.building})`}
-              </p>
-            </header>
-
-            <main style={{ flexGrow: 1 }}>
-              <section style={{ marginBottom: '2.5rem' }}>
-                <h2 style={{
-                  fontSize: '1.25rem',
-                  fontWeight: 'bold',
-                  color: '#1e293b',
-                  marginBottom: '1rem',
-                  paddingBottom: '0.5rem',
-                  borderBottom: '1px solid #004466',
-                  textAlign: 'start'
-                }}>{t('tenantsPage.tenantInfo')}</h2>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '1rem' }}>
-                  <span>{t('tenantsPage.name')}:</span>
-                  <strong>{tenantToPrint.name}</strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '1rem' }}>
-                  <span>{t('tenantsPage.idNumber')}:</span>
-                  <strong style={{ fontFamily: 'Inter, sans-serif' }}>{tenantToPrint.idNumber}</strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '1rem' }}>
-                  <span>{t('tenantsPage.nationality')}:</span>
-                  <strong>{tenantToPrint.nationality}</strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '1rem' }}>
-                  <span>{t('tenantsPage.phone')}:</span>
-                  <strong style={{ fontFamily: 'Inter, sans-serif' }}>{tenantToPrint.phone}</strong>
-                </div>
-              </section>
-
-              <section style={{ marginBottom: '2.5rem' }}>
-                <h2 style={{
-                  fontSize: '1.25rem',
-                  fontWeight: 'bold',
-                  color: '#1e293b',
-                  marginBottom: '1rem',
-                  paddingBottom: '0.5rem',
-                  borderBottom: '1px solid #004466',
-                  textAlign: 'start'
-                }}>{t('tenantsPage.contractDetails')}</h2>
-
-                {tenantToPrint.city && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '1rem' }}>
-                    <span>{t('tenantForm.city')}:</span>
-                    <strong>{tenantToPrint.city}</strong>
-                  </div>
-                )}
-                {tenantToPrint.district && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '1rem' }}>
-                    <span>{t('tenantForm.district')}:</span>
-                    <strong>{tenantToPrint.district}</strong>
-                  </div>
-                )}
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '1rem' }}>
-                  <span>{t('tenantsPage.flatNo')}:</span>
-                  <strong style={{ fontFamily: 'Inter, sans-serif' }}>{getDisplayFlatNo(tenantToPrint)}</strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '1rem' }}>
-                  <span>{t('tenantsPage.contractNo')}:</span>
-                  <strong style={{ fontFamily: 'Inter, sans-serif' }}>{tenantToPrint.contractNo}</strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '1rem' }}>
-                  <span>{tr('عدد الدفعات:')}</span>
-                  <strong>{formatPaymentsDisplay(tenantToPrint)}</strong>
-                </div>
-                {tenantToPrint.electricityMeterNumber && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '1rem' }}>
-                    <span>{t('tenantForm.electricityMeterNumber')}:</span>
-                    <strong style={{ fontFamily: 'Inter, sans-serif' }}>{tenantToPrint.electricityMeterNumber}</strong>
-                  </div>
-                )}
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '1rem' }}>
-                  <span>{t('tenantsPage.startDate')}:</span>
-                  <strong style={{ fontFamily: 'Inter, sans-serif' }}>{formatDateForUi(tenantToPrint.startDate, 'N/A', '-')}</strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '1rem' }}>
-                  <span>{t('tenantsPage.endDate')}:</span>
-                  <strong style={{ fontFamily: 'Inter, sans-serif' }}>{formatDateForUi(tenantToPrint.terminationDate || calculateEndDate(tenantToPrint.startDate, Number(tenantToPrint.duration), tenantToPrint.durationUnit), 'N/A', '-')}</strong>
-                </div>
-
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  marginBottom: '0.75rem',
-                  fontSize: '1rem',
-                  marginTop: '1.5rem',
-                  paddingTop: '1.5rem',
-                  borderTop: '1px solid #eee'
-                }}>
-                  <span style={{ fontSize: '1.25rem', fontWeight: 500 }}>{t('tenantsPage.amount')}:</span>
-                  <strong style={{ color: '#16a34a', fontWeight: 'bold', fontSize: '1.5rem', fontFamily: 'Inter, sans-serif' }}>
-                    {tenantToPrint.amount.toFixed(2)} {t('paymentsPage.currency')}
-                  </strong>
-                </div>
-              </section>
-            </main>
-
-            <footer style={{ textAlign: 'center', fontSize: '0.875rem', color: '#64748b', marginTop: '3rem', paddingTop: '1rem', borderTop: '1px solid #eee' }}>
-              <p>{t('printableReceipt.footer')}</p>
-            </footer>
+          <div ref={printRef} style={{ width: '800px' }}>
+            <TenantInfoSheet tenant={tenantToPrint} paymentsLabel={formatPaymentsDisplay(tenantToPrint)} />
           </div>
         )}
-
-        <div ref={printListRef} style={{
-          direction: isEnglish() ? 'ltr' : 'rtl',
-          fontFamily: isEnglish() ? 'Inter, sans-serif' : 'Cairo, sans-serif',
-          padding: '2.5rem',
-          backgroundColor: '#fff',
-          color: '#1e293b',
-          width: '800px',
-          minHeight: '1120px',
-          display: 'flex',
-          flexDirection: 'column',
-          boxSizing: 'border-box',
-        }}>
-          <header style={{ textAlign: 'center', marginBottom: '2rem' }}>
-            <h1 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#1e293b', marginBottom: '0.75rem' }}>
-              {inquiryFilter === 'current' ? tr('استعلام المستأجرين الحاليين') : tr('استعلام المستأجرين السابقين')}
-            </h1>
-            <p style={{ fontSize: '1.35rem', fontWeight: 'bold', color: '#004466' }}>{`${t('printableReceipt.building')} (${decodedBuildingName})`}</p>
-          </header>
-
-          <table className="w-full text-center border-collapse">
-            <thead>
-              <tr className="bg-slate-100 border-b-2 border-slate-300">
-                <th className="p-2 border border-slate-200">{t('tenantsPage.flatNo')}</th>
-                <th className="p-2 border border-slate-200">{t('tenantsPage.name')}</th>
-                <th className="p-2 border border-slate-200">{t('tenantsPage.endDate')}</th>
-                <th className="p-2 border border-slate-200">{t('tenantsPage.amount')}</th>
-                <th className="p-2 border border-slate-200">{tr('عدد الدفعات')}</th>
-                <th className="p-2 border border-slate-200">{tr('قيمة الدفعة الواحدة')}</th>
-                <th className="p-2 border border-slate-200">{t('tenantsPage.phone')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {inquiryTenants.map((tenant, index) => {
-                const effectiveEndDate = tenant.terminationDate || calculateEndDate(tenant.startDate, Number(tenant.duration), tenant.durationUnit);
-                const paymentCount = Number(tenant.paymentsCount) || 1;
-                return (
-                  <tr key={index} className="border-b border-slate-200">
-                    <td className="p-2 border border-slate-200" style={{ fontFamily: 'Inter, sans-serif' }}>{getDisplayFlatNo(tenant)}</td>
-                    <td className="p-2 border border-slate-200 font-bold">{tenant.name}</td>
-                    <td className="p-2 border border-slate-200" style={{ fontFamily: 'Inter, sans-serif' }}>{formatDateForUi(effectiveEndDate, 'N/A', '-')}</td>
-                    <td className="p-2 border border-slate-200 font-bold text-green-600" style={{ fontFamily: 'Inter, sans-serif' }}>{tenant.amount.toFixed(2)}</td>
-                    <td className="p-2 border border-slate-200 font-medium">{formatPaymentsDisplay(tenant)}</td>
-                    <td className="p-2 border border-slate-200 font-bold" style={{ fontFamily: 'Inter, sans-serif' }}>{(tenant.amount / paymentCount).toFixed(2)}</td>
-                    <td className="p-2 border border-slate-200" style={{ fontFamily: 'Inter, sans-serif', direction: 'ltr' }}>{tenant.phone}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <footer style={{ textAlign: 'center', fontSize: '0.875rem', color: '#64748b', marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid #eee' }}>
-            <p>{t('printableReceipt.footer')}</p>
-          </footer>
+        <div ref={printListRef} style={{ width: '800px' }}>
+          <TenantsListSheet
+            buildingName={decodedBuildingName}
+            title={inquiryFilter === 'current' ? tr('استعلام المستأجرين الحاليين') : tr('استعلام المستأجرين السابقين')}
+            tenants={inquiryTenants}
+            paymentsLabel={formatPaymentsDisplay}
+          />
         </div>
       </div>
 

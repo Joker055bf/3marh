@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -13,13 +14,7 @@ const BackArrowIcon: React.FC = () => {
   const isRTL = language === 'ar';
 
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5">
-      {isRTL ? (
-        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-      ) : (
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-      )}
-    </svg>
+    isRTL ? <ChevronRight className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" /> : <ChevronLeft className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" />
   );
 };
 

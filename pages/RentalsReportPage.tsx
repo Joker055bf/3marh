@@ -1,4 +1,6 @@
+import { tr } from '../utils/tr';
 import React, { useState, useEffect } from 'react';
+import { ArrowDownUp, Banknote, CalendarDays, CircleCheck, ClipboardList, type LucideIcon, Share2 } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Header from '../components/Header';
@@ -26,6 +28,9 @@ interface ReportTransaction {
     kind: 'rent' | 'expense' | 'deposit';
     label: string;
     detail: string;
+    // Rent only: the payment's full amount, and whether this receipt covered only part of it.
+    paymentAmount?: number;
+    partial?: boolean;
 }
 
 interface DueRow {
@@ -142,6 +147,8 @@ const RentalsReportPage: React.FC = () => {
                     date: r.date,
                     amount: r.amount,
                     kind: 'rent',
+                    paymentAmount: p.amount,
+                    partial: r.amount < p.amount - 0.001,
                     label: tenantLabel(p),
                     detail: `${t('paymentsPage.flat')} ${cleanFlatNo(p.tenantFlatNo)} - ${t('paymentsPage.payment')} ${p.paymentNo}`,
                 });
@@ -206,30 +213,56 @@ const RentalsReportPage: React.FC = () => {
             return <div style={{ textAlign: 'center', color: '#64748b', padding: '1.5rem 0' }}>{t('rentalsReportPage.noTransactions')}</div>;
         }
 
-        const cellStyle: React.CSSProperties = { padding: '10px', fontSize: '0.9rem', borderBottom: '1px solid #e2e8f0' };
+        const cell: React.CSSProperties = { padding: '11px 10px', fontSize: '0.85rem', borderBottom: '1px solid #eef2f6', verticalAlign: 'middle' };
+        const head: React.CSSProperties = { padding: '11px 10px', fontSize: '0.78rem', fontWeight: 700, color: '#475569', textAlign: 'right', backgroundColor: '#f1f5f9', borderBottom: '1px solid #e2e8f0' };
+        const pill = (text: string, color: string, bg: string): React.ReactNode => (
+            <span style={{ display: 'inline-block', padding: '0 10px 6px', lineHeight: '20px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, color, backgroundColor: bg, whiteSpace: 'nowrap' }}>{text}</span>
+        );
+        const statusPill = (row: ReportTransaction) => {
+            if (row.kind === 'expense') return pill(t('rentalsReportPage.typeExpense'), '#b91c1c', '#fee2e2');
+            if (row.kind === 'deposit') return pill(t('rentalsReportPage.typeDeposit'), '#0369a1', '#e0f2fe');
+            return row.partial ? pill(tr('جزئية'), '#c2410c', '#ffedd5') : pill(tr('كاملة'), '#15803d', '#dcfce7');
+        };
+        const sign = (row: ReportTransaction) => row.kind === 'expense' ? '−' : '+';
+        const rentCount = transactions.filter(r => r.kind === 'rent').length;
+        const partialCount = transactions.filter(r => r.kind === 'rent' && r.partial).length;
 
         return (
-            <div style={{ marginTop: '1.5rem' }}>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '0.75rem' }}>{t('rentalsReportPage.transactionsTitle')}</h3>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
+            <div style={{ marginTop: '2rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '0.75rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#0f172a' }}>{t('rentalsReportPage.transactionsTitle')}</h3>
+                    <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                        {tr('دفعات كاملة')}: <b style={{ fontFamily: 'Inter, sans-serif', color: '#15803d' }}>{rentCount - partialCount}</b>
+                        {'   ·   '}
+                        {tr('دفعات جزئية')}: <b style={{ fontFamily: 'Inter, sans-serif', color: '#c2410c' }}>{partialCount}</b>
+                    </span>
+                </div>
+                <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden' }}>
                     <thead>
-                        <tr style={{ backgroundColor: '#f1f5f9' }}>
-                            {[t('rentalsReportPage.colDate'), t('rentalsReportPage.colDescription'), t('rentalsReportPage.colType'), t('rentalsReportPage.colAmount')].map(h => (
-                                <th key={h} style={{ padding: '10px', fontSize: '0.9rem', color: '#475569', borderBottom: '2px solid #cbd5e1' }}>{h}</th>
-                            ))}
+                        <tr>
+                            <th style={head}>{t('rentalsReportPage.colDate')}</th>
+                            <th style={head}>{t('rentalsReportPage.colDescription')}</th>
+                            <th style={head}>{tr('التفاصيل')}</th>
+                            <th style={{ ...head, textAlign: 'center' }}>{tr('نوع الدفعة')}</th>
+                            <th style={{ ...head, textAlign: 'left' }}>{t('rentalsReportPage.colAmount')}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {transactions.map(row => (
-                            <tr key={row.id}>
-                                <td style={{ ...cellStyle, fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' }}>{formatDateForDisplayPadded(row.date, '', '-')}</td>
-                                <td style={cellStyle}>{row.label}</td>
-                                <td style={{ ...cellStyle, color: kindColor(row), fontWeight: 'bold' }}>
-                                    {kindLabel(row)}
-                                    {row.detail && <div style={{ fontWeight: 'normal', color: '#64748b', fontSize: '0.8rem' }}>{row.detail}</div>}
+                        {transactions.map((row, idx) => (
+                            <tr key={row.id} style={{ backgroundColor: idx % 2 ? '#fafbfc' : '#fff' }}>
+                                <td style={{ ...cell, fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', color: '#475569' }}>{formatDateForDisplayPadded(row.date, '', '/')}</td>
+                                <td style={{ ...cell, fontWeight: 700, color: '#0f172a' }}>{row.label}</td>
+                                <td style={{ ...cell, color: '#64748b', fontSize: '0.8rem' }}>
+                                    {row.detail || '—'}
+                                    {row.kind === 'rent' && row.partial && row.paymentAmount ? (
+                                        <div style={{ color: '#c2410c', fontSize: '0.75rem' }}>
+                                            <span style={{ fontFamily: 'Inter, sans-serif' }}>{row.amount.toFixed(2)}</span> {tr('من')} <span style={{ fontFamily: 'Inter, sans-serif' }}>{row.paymentAmount.toFixed(2)}</span>
+                                        </div>
+                                    ) : null}
                                 </td>
-                                <td style={{ ...cellStyle, fontWeight: 'bold', fontFamily: 'Inter, sans-serif', color: kindColor(row) }}>
-                                    {row.amount.toFixed(2)}
+                                <td style={{ ...cell, textAlign: 'center' }}>{statusPill(row)}</td>
+                                <td style={{ ...cell, textAlign: 'left', fontWeight: 800, fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', color: kindColor(row) }}>
+                                    <span dir="ltr">{sign(row)}{row.amount.toFixed(2)}</span>
                                 </td>
                             </tr>
                         ))}
@@ -366,24 +399,23 @@ const RentalsReportPage: React.FC = () => {
                     reportTitle={t('printableReport.rentalsReportTitle')}
                     subtitle={`${t('rentalsReportPage.from')} ${formatDateForUi(fromDate, '', '-')} ${t('rentalsReportPage.to')} ${formatDateForUi(toDate, '', '-')}`}
                 >
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', textAlign: 'center' }}>
-                        <div style={{ padding: '1.5rem', borderRadius: '0.5rem', backgroundColor: '#e0f2fe' }}>
-                            <h3 style={{ fontSize: '1.125rem', color: '#64748b' }}>{t('rentalsReportPage.totalDue')}</h3>
-                            <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#0284c7', fontFamily: 'Inter, sans-serif' }}>{reportData.totalDue.toFixed(2)}</p>
-                        </div>
-                        <div style={{ padding: '1.5rem', borderRadius: '0.5rem', backgroundColor: '#dcfce7' }}>
-                            <h3 style={{ fontSize: '1.125rem', color: '#64748b' }}>{t('rentalsReportPage.totalPaid')}</h3>
-                            <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#16a34a', fontFamily: 'Inter, sans-serif' }}>{reportData.totalPaid.toFixed(2)}</p>
-                        </div>
-                        <div style={{ padding: '1.5rem', borderRadius: '0.5rem', backgroundColor: '#fee2e2' }}>
-                            <h3 style={{ fontSize: '1.125rem', color: '#64748b' }}>{t('rentalsReportPage.totalExpenses')}</h3>
-                            <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#dc2626', fontFamily: 'Inter, sans-serif' }}>{reportData.totalExpenses.toFixed(2)}</p>
-                        </div>
-                        <div style={{ padding: '1.5rem', borderRadius: '0.5rem', backgroundColor: '#dbeafe' }}>
-                            <h3 style={{ fontSize: '1.125rem', color: '#64748b' }}>{t('rentalsReportPage.netIncome')}</h3>
-                            <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#1e3a8a', fontFamily: 'Inter, sans-serif' }}>{reportData.netIncome.toFixed(2)}</p>
-                            <p style={{ fontSize: '0.9rem', color: '#64748b' }}>{t('rentalsReportPage.totalDeposits')}: <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 'bold' }}>{reportData.totalDeposits.toFixed(2)}</span></p>
-                        </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.75rem' }}>
+                        {[
+                            { label: t('rentalsReportPage.totalDue'), value: reportData.totalDue, color: '#0284c7' },
+                            { label: t('rentalsReportPage.totalPaid'), value: reportData.totalPaid, color: '#16a34a' },
+                            { label: t('rentalsReportPage.totalExpenses'), value: reportData.totalExpenses, color: '#dc2626' },
+                            { label: t('rentalsReportPage.netIncome'), value: reportData.netIncome, color: '#0f172a' },
+                        ].map(k => (
+                            <div key={k.label} style={{ border: '1px solid #e2e8f0', borderTop: `4px solid ${k.color}`, borderRadius: '12px', padding: '0.9rem 0.9rem 0.8rem', backgroundColor: '#fff' }}>
+                                <p style={{ margin: 0, fontSize: '0.78rem', fontWeight: 700, color: '#64748b' }}>{k.label}</p>
+                                <p style={{ margin: '0.35rem 0 0', fontSize: '1.35rem', fontWeight: 800, color: k.color, fontFamily: 'Inter, sans-serif' }}>{k.value.toFixed(2)}</p>
+                            </div>
+                        ))}
+                    </div>
+                    <div style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.7rem 1rem', borderRadius: '12px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', fontSize: '0.82rem', color: '#475569' }}>
+                        <span>{t('rentalsReportPage.totalDeposits')}: <b style={{ fontFamily: 'Inter, sans-serif', color: '#0284c7' }}>+{reportData.totalDeposits.toFixed(2)}</b></span>
+                        <span>{t('rentalsReportPage.netIncomeHint')}</span>
+                        <span>{tr('نسبة التحصيل')}: <b dir="ltr" style={{ fontFamily: 'Inter, sans-serif', color: '#0f172a', unicodeBidi: 'isolate' }}>{reportData.totalDue > 0 ? Math.round((reportData.totalPaid / reportData.totalDue) * 100) : 0}%</b></span>
                     </div>
                     {renderPrintTransactions()}
                 </PrintableReport>
@@ -456,33 +488,27 @@ const RentalsReportPage: React.FC = () => {
         );
     }
 
-    const kpiCards: { key: CardKey; label: string; value: number; accent: string; icon: React.ReactNode }[] = [
+    const kpiCards: { key: CardKey; label: string; value: number; accent: string; icon: LucideIcon }[] = [
         {
             key: 'due',
             label: t('rentalsReportPage.totalDue'),
             value: reportData.totalDue,
             accent: 'tile-sky',
-            icon: (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6M8 6h8a2 2 0 012 2v11a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2z" />
-            ),
+            icon: ClipboardList,
         },
         {
             key: 'paid',
             label: t('rentalsReportPage.totalPaid'),
             value: reportData.totalPaid,
             accent: 'tile-mint',
-            icon: (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            ),
+            icon: CircleCheck,
         },
         {
             key: 'expenses',
             label: t('rentalsReportPage.totalExpenses'),
             value: reportData.totalExpenses,
             accent: 'tile-peach',
-            icon: (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            ),
+            icon: Banknote,
         },
     ];
 
@@ -503,9 +529,7 @@ const RentalsReportPage: React.FC = () => {
             >
                 <div className="flex items-center gap-2 mb-2">
                     <span className="w-8 h-8 rounded-xl bg-white/60 dark:bg-white/10 flex items-center justify-center shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4">
-                            {card.icon}
-                        </svg>
+                        <card.icon className="w-4 h-4" aria-hidden="true" />
                     </span>
                     <h3 className="text-[11px] leading-tight font-bold opacity-75">{card.label}</h3>
                 </div>
@@ -527,9 +551,7 @@ const RentalsReportPage: React.FC = () => {
             <div className="bg-white dark:bg-slate-900/80 rounded-3xl shadow-soft border border-slate-200/70 dark:border-slate-700/60 overflow-hidden mb-4">
                 <div className="flex items-center gap-2 px-4 pt-4 pb-1">
                     <span className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-                        </svg>
+                        <CalendarDays className="w-4 h-4" aria-hidden="true" />
                     </span>
                     <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">{t('rentalsReportPage.periodSectionTitle')}</h2>
                 </div>
@@ -555,9 +577,7 @@ const RentalsReportPage: React.FC = () => {
                                 </>
                             ) : (
                                 <>
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
-                                    </svg>
+                                    <Share2 className="w-5 h-5" aria-hidden="true" />
                                     {t('rentalsReportPage.shareReport')}
                                 </>
                             )}
@@ -571,9 +591,7 @@ const RentalsReportPage: React.FC = () => {
                 <div className="brand-hero rounded-[1.75rem] p-4 text-white">
                     <div className="flex items-center gap-2 mb-2">
                         <span className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M3 7.5L7.5 3m0 0L12 7.5M7.5 3v13.5m13.5-3L16.5 18m0 0L12 13.5m4.5 4.5V9" />
-                            </svg>
+                            <ArrowDownUp className="w-4 h-4" aria-hidden="true" />
                         </span>
                         <h3 className="text-[11px] leading-tight font-bold text-white/75">{t('rentalsReportPage.netIncome')}</h3>
                     </div>

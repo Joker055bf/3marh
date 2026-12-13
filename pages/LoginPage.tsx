@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Building, ChevronLeft, Info, Lock, Mail, TriangleExclamationPoint, User } from 'lucide-react';
 import { tr } from '../utils/tr';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from '../hooks/useTranslation';
@@ -104,9 +105,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 rtl:right-0 rtl:left-auto pl-3 rtl:pr-3 flex items-center pointer-events-none">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-slate-400">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-              </svg>
+              <User className="w-5 h-5 text-slate-400" aria-hidden="true" />
             </div>
             <input
               type="text"
@@ -124,9 +123,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 rtl:right-0 rtl:left-auto pl-3 rtl:pr-3 flex items-center pointer-events-none">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-slate-400">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-              </svg>
+              <Lock className="w-5 h-5 text-slate-400" aria-hidden="true" />
             </div>
             <input
               type="password"
@@ -155,9 +152,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 rtl:right-0 rtl:left-auto pl-3 rtl:pr-3 flex items-center pointer-events-none">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-slate-400">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                  </svg>
+                  <Lock className="w-5 h-5 text-slate-400" aria-hidden="true" />
                 </div>
                 <input
                   type="password"
@@ -174,9 +169,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 rtl:right-0 rtl:left-auto pl-3 rtl:pr-3 flex items-center pointer-events-none">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-slate-400">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                  </svg>
+                  <Mail className="w-5 h-5 text-slate-400" aria-hidden="true" />
                 </div>
                 <input
                   type="email"
@@ -194,9 +187,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 rtl:right-0 rtl:left-auto pl-3 rtl:pr-3 flex items-center pointer-events-none">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-slate-400">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
-                  </svg>
+                  <Building className="w-5 h-5 text-slate-400" aria-hidden="true" />
                 </div>
                 <input
                   type="text"
@@ -212,9 +203,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
 
         {error && (
           <div className="p-3 bg-red-50 dark:bg-red-900/30 border border-red-100 dark:border-red-800 text-red-600 dark:text-red-400 rounded-xl text-sm flex items-start gap-2 animate-shake">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 flex-shrink-0 mt-0.5">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
+            <TriangleExclamationPoint className="w-5 h-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
@@ -258,7 +247,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
   const renderForgotEmail = () => (
     <div className="animate-fade-in">
       <button onClick={() => { setView('login'); setRecoveryEmail(''); setResetSent(false); setError(''); }} className="mb-6 flex items-center gap-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors font-bold">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 rtl:rotate-180"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
+        <ChevronLeft className="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
         {tr('رجوع لتسجيل الدخول')}
       </button>
       <h2 className="font-display text-2xl font-semibold text-slate-900 dark:text-white mb-2">{tr('نسيت كلمة المرور؟')}</h2>
@@ -274,9 +263,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
           <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">{tr('البريد الإلكتروني المسجل')}</label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 rtl:right-0 rtl:left-auto pl-3 rtl:pr-3 flex items-center pointer-events-none">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-slate-400">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-              </svg>
+              <Mail className="w-5 h-5 text-slate-400" aria-hidden="true" />
             </div>
             <input
               type="email"
@@ -290,9 +277,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
         </div>
         {error && (
           <div className="p-3 bg-red-50 dark:bg-red-900/30 border border-red-100 dark:border-red-800 text-red-600 dark:text-red-400 rounded-xl text-sm flex items-start gap-2 animate-shake">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 flex-shrink-0 mt-0.5">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
+            <TriangleExclamationPoint className="w-5 h-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
@@ -321,9 +306,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
             <div className="relative">
               <div className="absolute inset-0 bg-blue-500 rounded-3xl blur-xl opacity-30 scale-110" />
               <div className="relative brand-mark p-4 rounded-3xl animate-float">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-11 h-11 text-white">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
-                </svg>
+                <Building className="w-11 h-11 text-white" aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -340,9 +323,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
               onClick={onShowIntro}
               className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-blue-700 dark:text-slate-400 dark:hover:text-blue-300"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
-              </svg>
+              <Info className="w-4 h-4" aria-hidden="true" />
               {tr('تعرّف على التطبيق')}
             </button>
           </div>

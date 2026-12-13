@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Check, ChevronDown, ChevronLeft, Clock, Share2, X } from 'lucide-react';
 import { tr } from '../utils/tr';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { createRoot } from 'react-dom/client';
@@ -322,9 +323,7 @@ const PaymentsPage: React.FC = () => {
                     <div className="flex items-center justify-between px-4 py-3">
                         <div className="flex items-center gap-2">
                             <button onClick={() => navigate(backLink)} className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5 rtl:rotate-180 transform">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                                </svg>
+                                <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" strokeWidth={2.5} aria-hidden="true" />
                             </button>
                             <h1 className="font-display text-lg font-semibold text-slate-400">{isLoaded ? t('paymentsPage.tenantNotFound') : t('paymentsPage.loading')}</h1>
                         </div>
@@ -367,9 +366,7 @@ const PaymentsPage: React.FC = () => {
                             className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
                             title={tr('رجوع')}
                         >
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4 rtl:rotate-180 transform">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                            </svg>
+                            <ChevronLeft className="w-4 h-4 rtl:rotate-180 transform" strokeWidth={2.5} aria-hidden="true" />
                         </button>
                         <h1 className="font-display text-xl font-bold text-slate-950 dark:text-white truncate max-w-[200px]">
                             {tenant.name}
@@ -384,9 +381,7 @@ const PaymentsPage: React.FC = () => {
                                 onClick={() => history.length === 1 && contractIndex === null ? showContract(0) : setContractPickerOpen(true)}
                                 className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-900/30 dark:border-purple-800 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/50"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
+                                <Clock className="w-4 h-4" aria-hidden="true" />
                                 {tr('الدفعات السابقة')}
                             </button>
                         )}
@@ -463,9 +458,7 @@ const PaymentsPage: React.FC = () => {
                                         </>
                                     ) : (
                                         <>
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
-                                            </svg>
+                                            <Share2 className="w-5 h-5" aria-hidden="true" />
                                             {t('paymentsPage.shareStatement')}
                                         </>
                                     )}
@@ -486,15 +479,7 @@ const PaymentsPage: React.FC = () => {
                                 <div className="relative flex items-center gap-3">
                                     <div>
                                         <span className={`h-11 w-11 rounded-2xl flex items-center justify-center ${isCancelled ? 'bg-red-100 text-red-600 dark:bg-red-950/50 dark:text-red-300' : payment.isPaid ? 'tile-mint' : (payment.paidAmount && payment.paidAmount > 0) ? 'tile-peach' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>
-                                            <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                                {isCancelled ? (
-                                                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                                                ) : payment.isPaid ? (
-                                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                                ) : (
-                                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                                                )}
-                                            </svg>
+                                            {isCancelled ? <X className="h-5 w-5" aria-hidden="true" /> : payment.isPaid ? <Check className="h-5 w-5" aria-hidden="true" /> : <Clock className="h-5 w-5" aria-hidden="true" />}
                                         </span>
                                     </div>
                                     <div className="min-w-0 flex-1 flex justify-between items-center gap-3">
@@ -524,9 +509,7 @@ const PaymentsPage: React.FC = () => {
                                                                 onClick={(e) => toggleParts(payment.id, e)}
                                                                 className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-bold mb-1 transition-colors"
                                                             >
-                                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className={`w-3 h-3 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>
-                                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                                                                </svg>
+                                                                <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
                                                                 {t('paymentsPage.paymentParts')}
                                                             </button>
                                                             
@@ -585,9 +568,7 @@ const PaymentsPage: React.FC = () => {
                                                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                                                 </svg>
                                                             ) : (
-                                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
-                                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
-                                                                </svg>
+                                                                <Share2 className="w-4 h-4" aria-hidden="true" />
                                                             )}
                                                             {isSharing ? (t('share.processing') || '...') : t('paymentsPage.shareReceipt')}
                                                         </button>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -13,9 +14,7 @@ const AccessDenied: React.FC<AccessDeniedProps> = ({ backTo = '..' }) => {
     return (
         <div className="flex flex-col items-center justify-center text-center py-16 px-6 animate-fade-in">
             <div className="w-16 h-16 rounded-2xl bg-red-50 dark:bg-red-900/30 border border-red-100 dark:border-red-800/60 flex items-center justify-center mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-8 h-8 text-red-500">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                </svg>
+                <Lock className="w-8 h-8 text-red-500" aria-hidden="true" />
             </div>
             <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100 mb-1">{t('access.deniedTitle')}</h2>
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-xs leading-relaxed">{t('access.deniedMessage')}</p>

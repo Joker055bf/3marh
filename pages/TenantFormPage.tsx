@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { CalendarDays, Camera, ChevronDown, ChevronLeft, IdCard, Image, Lock } from 'lucide-react';
 import { tr, isEnglish } from '../utils/tr';
 import { Icon, IconName } from '../components/ui';
 import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
@@ -461,9 +462,7 @@ const TenantFormPage: React.FC = () => {
                             className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
                             title={tr('رجوع')}
                         >
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5 rtl:rotate-180 transform">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                            </svg>
+                            <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" strokeWidth={2.5} aria-hidden="true" />
                         </button>
                         <h1 className="font-display text-xl md:text-2xl font-bold text-slate-950 dark:text-white truncate max-w-[250px]">
                             {isEditing || isRenewing ? tenant.name : pageTitle}
@@ -486,9 +485,7 @@ const TenantFormPage: React.FC = () => {
                     >
                         <div className="flex items-center gap-2">
                             <span className="p-1.5 bg-slate-950 dark:bg-white dark:text-slate-950 text-white rounded-lg shadow-sm">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
-                                </svg>
+                                <IdCard className="w-4 h-4" aria-hidden="true" />
                             </span>
                             <div>
                                 <h3 className="font-bold text-slate-800 dark:text-white text-xs md:text-sm flex items-center gap-1.5">
@@ -510,16 +507,7 @@ const TenantFormPage: React.FC = () => {
                                     {tr('اضغط للفتح')}
                                 </span>
                             )}
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth={2}
-                                stroke="currentColor"
-                                className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${isPhotoSectionOpen ? 'transform rotate-180' : ''}`}
-                            >
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                            </svg>
+                            <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${isPhotoSectionOpen ? 'transform rotate-180' : ''}`} aria-hidden="true" />
                         </div>
                     </div>
 
@@ -552,10 +540,7 @@ const TenantFormPage: React.FC = () => {
                                         onClick={() => cameraInputRef.current?.click()}
                                         className="flex items-center justify-center gap-1.5 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-slate-600 py-2 px-3 rounded-xl font-bold text-xs transition-all shadow-sm active:scale-95"
                                     >
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
-                                        </svg>
+                                        <Camera className="w-4 h-4" aria-hidden="true" />
                                         <span>{tr('التقاط بالكاميرا')}</span>
                                     </button>
 
@@ -565,9 +550,7 @@ const TenantFormPage: React.FC = () => {
                                         onClick={() => fileInputRef.current?.click()}
                                         className="flex items-center justify-center gap-1.5 bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-slate-600 py-2 px-3 rounded-xl font-bold text-xs transition-all shadow-sm active:scale-95"
                                     >
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                                        </svg>
+                                        <Image className="w-4 h-4" aria-hidden="true" />
                                         <span>{tr('اختيار صورة')}</span>
                                     </button>
                                 </div>
@@ -804,7 +787,7 @@ const TenantFormPage: React.FC = () => {
                             >
                                 <span className="text-sm font-bold whitespace-nowrap">{cleanFlatNo(tenant.flatNo) || t('buildingPage.availableUnitsNumbers')}</span>
                                 {(!isEditing || isFlatNoUnlocked) && (
-                                    <svg className="fill-current h-4 w-4 text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
+                                    <ChevronDown className="fill-current h-4 w-4 text-slate-500" aria-hidden="true" />
                                 )}
                             </div>
                         </div>
@@ -814,9 +797,7 @@ const TenantFormPage: React.FC = () => {
                                 onClick={() => setIsUnlockModalOpen(true)}
                                 className="bg-slate-100 dark:bg-slate-800 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                                </svg>
+                                <Lock className="w-5 h-5" aria-hidden="true" />
                             </button>
                         )}
                     </div>
@@ -912,9 +893,7 @@ const TenantFormPage: React.FC = () => {
                                 <label htmlFor="startDate" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-0.5">{t('tenantForm.startDate')}</label>
                                 <div className="relative" style={{ direction: 'ltr' }}>
                                     <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none z-10">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-slate-400">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0h18" />
-                                        </svg>
+                                        <CalendarDays className="w-5 h-5 text-slate-400" aria-hidden="true" />
                                     </div>
                                     <div
                                         onClick={() => setShowDatePicker(true)}
@@ -1007,9 +986,7 @@ const TenantFormPage: React.FC = () => {
                                         <option value="custom">{tr('مخصص (إدخال يدوي لعدد الدفعات)')}</option>
                                     </select>
                                     <div className="absolute inset-y-0 end-0 flex items-center pe-2.5 pointer-events-none text-slate-500">
-                                        <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">
-                                            <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
-                                        </svg>
+                                        <ChevronDown className="w-4 h-4 fill-current" aria-hidden="true" />
                                     </div>
                                 </div>
 
@@ -1054,16 +1031,7 @@ const TenantFormPage: React.FC = () => {
                                             {t('tenantForm.paymentSchedule')} ({paymentSchedule.length} {tr('دفعة')})
                                         </span>
                                     </div>
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        strokeWidth={1.5}
-                                        stroke="currentColor"
-                                        className={`w-5 h-5 text-slate-500 transition-transform ${isScheduleOpen ? 'transform rotate-180' : ''}`}
-                                    >
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                                    </svg>
+                                    <ChevronDown className={`w-5 h-5 text-slate-500 transition-transform ${isScheduleOpen ? 'transform rotate-180' : ''}`} aria-hidden="true" />
                                 </button>
 
                                 {isScheduleOpen && (

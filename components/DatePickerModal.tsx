@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { tr, isEnglish } from '../utils/tr';
 import { createPortal } from 'react-dom';
 import Modal from './Modal';
@@ -249,9 +250,7 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({ isOpen, onClose, onSe
                         className={`text-sm font-medium mb-1 text-right cursor-pointer transition-colors flex items-center justify-end gap-1 ${viewMode === 'year' ? 'text-white font-bold' : 'text-white/70 hover:text-white'}`}
                     >
                         <span>{range ? viewDate.getFullYear() : selectedDate.getFullYear()}</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className={`w-4 h-4 transition-transform ${viewMode === 'year' ? 'rotate-180' : ''}`}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                        </svg>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${viewMode === 'year' ? 'rotate-180' : ''}`} aria-hidden="true" />
                     </div>
                     {range ? (
                         <div className="grid grid-cols-2 gap-2 mt-1">
@@ -294,17 +293,13 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({ isOpen, onClose, onSe
                     {viewMode === 'date' && (
                         <div className="flex justify-between items-center mb-4 px-1 text-slate-800 dark:text-slate-100" >
                             <button onClick={() => handleMonthChange(-1)} className="icon-btn w-9 h-9">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                                </svg>
+                                <ChevronRight className="w-5 h-5" aria-hidden="true" />
                             </button>
                             <div onClick={() => setViewMode('year')} className="font-display font-semibold text-base cursor-pointer hover:text-blue-700 dark:hover:text-blue-300 transition-colors">
                                 {getMonthName(viewDate)} {viewDate.getFullYear()}
                             </div>
                             <button onClick={() => handleMonthChange(1)} className="icon-btn w-9 h-9">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                                </svg>
+                                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                             </button>
                         </div>
                     )}

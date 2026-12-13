@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import { tr, isEnglish, trLogDescription } from '../utils/tr';
 import { Icon, IconName, EmptyState } from '../components/ui';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -129,9 +130,7 @@ const EventsPage: React.FC = () => {
               className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
               title={tr('رجوع')}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5 rtl:rotate-180 transform">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-              </svg>
+              <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" strokeWidth={2.5} aria-hidden="true" />
             </button>
             <div>
               <h1 className="font-display text-xl md:text-2xl font-bold text-slate-950 dark:text-white">{tr('سجل الأحداث')}</h1>

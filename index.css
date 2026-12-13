@@ -37,7 +37,8 @@ body {
   transition: background-color 0.35s var(--ease-soft), color 0.35s var(--ease-soft);
 }
 
-h1, h2, h3 {
+/* Arabic must keep normal letter-spacing: any spacing breaks the joined letters in PDF exports (html2canvas). */
+[dir="ltr"] h1, [dir="ltr"] h2, [dir="ltr"] h3 {
   letter-spacing: -0.01em;
 }
 

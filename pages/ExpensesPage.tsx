@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Share2 } from 'lucide-react';
 import { tr } from '../utils/tr';
 import { Icon, EmptyState } from '../components/ui';
 import { useParams } from 'react-router-dom';
@@ -156,30 +157,52 @@ const ExpensesPage: React.FC<{ kind?: keyof typeof KINDS }> = ({ kind = 'expense
                     reportTitle={t(K.reportTitle)}
                     subtitle={`${t('expensesPage.from')} ${formatDateForUi(fromDate, '', '-')} ${t('expensesPage.to')} ${formatDateForUi(toDate, '', '-')}`}
                 >
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '1rem' }}>
-                        <thead>
-                            <tr>
-                                <th style={headerStyle}>{t('expensesPage.date')}</th>
-                                <th style={headerStyle}>{t('expensesPage.note')}</th>
-                                <th style={{ ...headerStyle, fontFamily: 'Inter, sans-serif' }}>{t('expensesPage.amount')}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {expenses.map((expense) => (
-                                <tr key={expense.id}>
-                                    <td style={{ ...cellStyle, fontFamily: 'Inter, sans-serif' }}>{formatDateForUi(expense.date, '', '-')}</td>
-                                    <td style={cellStyle}>{expense.note}</td>
-                                    <td style={{ ...cellStyle, fontFamily: 'Inter, sans-serif' }}>{expense.amount.toFixed(2)}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                        <tfoot>
-                            <tr style={{ fontWeight: 'bold' }}>
-                                <td colSpan={2} style={{ ...cellStyle, textAlign: 'left', borderBottom: 'none' }}>{t('expensesPage.total')}</td>
-                                <td style={{ ...cellStyle, fontFamily: 'Inter, sans-serif', borderBottom: 'none' }}>{totalExpenses.toFixed(2)}</td>
-                            </tr>
-                        </tfoot>
-                    </table>
+                    {(() => {
+                        const accent = kind === 'deposits' ? '#0284c7' : '#dc2626';
+                        const tint = kind === 'deposits' ? '#e0f2fe' : '#fee2e2';
+                        const head: React.CSSProperties = { padding: '11px 12px', fontSize: '0.8rem', fontWeight: 700, color: '#475569', textAlign: 'right', backgroundColor: '#f1f5f9', borderBottom: '1px solid #e2e8f0' };
+                        const cell: React.CSSProperties = { padding: '12px', fontSize: '0.9rem', textAlign: 'right', borderBottom: '1px solid #eef2f6', verticalAlign: 'middle' };
+                        return (
+                            <>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1.75rem' }}>
+                                    <div style={{ border: '1px solid #e2e8f0', borderTop: `4px solid ${accent}`, borderRadius: '12px', padding: '0.9rem 1rem' }}>
+                                        <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: 700, color: '#64748b' }}>{t('expensesPage.total')}</p>
+                                        <p style={{ margin: '0.35rem 0 0', fontSize: '1.6rem', fontWeight: 800, color: accent, fontFamily: 'Inter, sans-serif' }}>{totalExpenses.toFixed(2)}</p>
+                                    </div>
+                                    <div style={{ border: '1px solid #e2e8f0', borderTop: '4px solid #0f172a', borderRadius: '12px', padding: '0.9rem 1rem' }}>
+                                        <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: 700, color: '#64748b' }}>{tr('عدد العمليات')}</p>
+                                        <p style={{ margin: '0.35rem 0 0', fontSize: '1.6rem', fontWeight: 800, color: '#0f172a', fontFamily: 'Inter, sans-serif' }}>{expenses.length}</p>
+                                    </div>
+                                </div>
+                                <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden' }}>
+                                    <thead>
+                                        <tr>
+                                            <th style={{ ...head, width: '40px', textAlign: 'center' }}>#</th>
+                                            <th style={head}>{t('expensesPage.date')}</th>
+                                            <th style={head}>{t('expensesPage.note')}</th>
+                                            <th style={{ ...head, textAlign: 'left' }}>{t('expensesPage.amount')}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {expenses.map((expense, idx) => (
+                                            <tr key={expense.id} style={{ backgroundColor: idx % 2 ? '#fafbfc' : '#fff' }}>
+                                                <td style={{ ...cell, textAlign: 'center', color: '#94a3b8', fontFamily: 'Inter, sans-serif' }}>{idx + 1}</td>
+                                                <td style={{ ...cell, fontFamily: 'Inter, sans-serif', color: '#475569', whiteSpace: 'nowrap' }}>{formatDateForDisplayPadded(expense.date, '', '/')}</td>
+                                                <td style={{ ...cell, fontWeight: 600, color: '#0f172a' }}>{expense.note || '—'}</td>
+                                                <td style={{ ...cell, textAlign: 'left', fontWeight: 800, color: accent, fontFamily: 'Inter, sans-serif' }}>{expense.amount.toFixed(2)}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                    <tfoot>
+                                        <tr style={{ backgroundColor: tint }}>
+                                            <td colSpan={3} style={{ ...cell, fontWeight: 800, borderBottom: 'none' }}>{t('expensesPage.total')}</td>
+                                            <td style={{ ...cell, textAlign: 'left', fontWeight: 800, color: accent, fontFamily: 'Inter, sans-serif', borderBottom: 'none' }}>{totalExpenses.toFixed(2)}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </>
+                        );
+                    })()}
                 </PrintableReport>
             </SettingsProvider>
         );
@@ -296,9 +319,7 @@ const ExpensesPage: React.FC<{ kind?: keyof typeof KINDS }> = ({ kind = 'expense
                                 </>
                             ) : (
                                 <>
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
-                                    </svg>
+                                    <Share2 className="w-5 h-5" aria-hidden="true" />
                                     {t('expensesPage.shareReport')}
                                 </>
                             )}

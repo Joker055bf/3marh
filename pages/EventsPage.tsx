@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft } from '../components/icons';
 import { tr, isEnglish, trLogDescription } from '../utils/tr';
 import { Icon, IconName, EmptyState } from '../components/ui';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -40,7 +40,7 @@ const groupByDay = <T extends { date: string; timestamp: number }>(logs: T[]): [
     const d = new Date(log.timestamp);
     const key = d.toDateString() === today ? tr('اليوم')
       : d.toDateString() === yesterday ? tr('أمس')
-      : new Intl.DateTimeFormat(isEnglish() ? 'en-GB' : 'ar-SA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', calendar: 'gregory' }).format(d);
+      : new Intl.DateTimeFormat(isEnglish() ? 'en-GB' : 'ar-SA-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', calendar: 'gregory' }).format(d);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(log);
   });
@@ -130,7 +130,7 @@ const EventsPage: React.FC = () => {
               className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
               title={tr('رجوع')}
             >
-              <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" strokeWidth={2.5} aria-hidden="true" />
+              <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" aria-hidden="true" />
             </button>
             <div>
               <h1 className="font-display text-xl md:text-2xl font-bold text-slate-950 dark:text-white">{tr('سجل الأحداث')}</h1>
@@ -209,7 +209,7 @@ const EventsPage: React.FC = () => {
               <div className="surface divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden stagger">
                 {dayLogs.map(log => {
                   const meta = TYPE_LABELS[log.type] || { label: log.type, color: 'bg-slate-100 text-slate-700', icon: 'dot' as IconName };
-                  const time = new Date(log.timestamp).toLocaleTimeString(isEnglish() ? 'en-US' : 'ar-SA', { hour: '2-digit', minute: '2-digit' });
+                  const time = new Date(log.timestamp).toLocaleTimeString(isEnglish() ? 'en-US' : 'ar-SA-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
                   return (
                     <div key={log.id} className="p-4 flex items-start gap-3">
                       <span className={`flex-none flex h-10 w-10 items-center justify-center rounded-2xl ${meta.color}`}><Icon name={meta.icon} className="w-5 h-5" /></span>

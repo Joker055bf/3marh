@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Share2 } from 'lucide-react';
+import { notify } from '../components/Toaster';
+import { cleanNumberInput } from '../utils/digits';
+import { Share2 } from '../components/icons';
 import { tr } from '../utils/tr';
 import { Icon, EmptyState } from '../components/ui';
 import { useParams } from 'react-router-dom';
@@ -87,7 +89,7 @@ const ExpensesPage: React.FC<{ kind?: keyof typeof KINDS }> = ({ kind = 'expense
 
     const handleAddExpense = () => {
         if (!newExpense.amount || !newExpense.note.trim() || !newExpense.date || !(Number(newExpense.amount) > 0)) {
-            alert(t('expensesPage.fillAllFields'));
+            notify(t('expensesPage.fillAllFields'));
             return;
         }
         K.add({ building: decodedBuildingName, amount: Number(newExpense.amount), note: newExpense.note, date: newExpense.date });
@@ -253,7 +255,7 @@ const ExpensesPage: React.FC<{ kind?: keyof typeof KINDS }> = ({ kind = 'expense
 
         } catch (err) {
             console.error('Failed to generate report for sharing:', err);
-            alert(t('share.generationError'));
+            notify(t('share.generationError'));
         } finally {
             setIsSharing(false);
             root.unmount();
@@ -379,14 +381,12 @@ const ExpensesPage: React.FC<{ kind?: keyof typeof KINDS }> = ({ kind = 'expense
                     <label className={`block ${K.tile} rounded-[1.4rem] px-4 pt-3 pb-4 text-center cursor-text ring-current/25 focus-within:ring-2 transition-shadow`}>
                         <span className="block text-xs font-bold opacity-75">{t('expensesPage.amount')}</span>
                         <input
-                            type="number"
+                            type="text"
                             inputMode="decimal"
-                            min="0"
-                            step="any"
                             autoFocus
                             placeholder="0.00"
                             value={newExpense.amount}
-                            onChange={e => setNewExpense(p => ({ ...p, amount: e.target.value }))}
+                            onChange={e => setNewExpense(p => ({ ...p, amount: cleanNumberInput(e.target.value, true) }))}
                             dir="ltr"
                             className="mt-1 w-full bg-transparent focus:outline-none focus-visible:outline-none text-center font-display font-inter text-4xl font-bold outline-none placeholder:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         />

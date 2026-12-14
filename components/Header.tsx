@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from './icons';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -14,7 +14,7 @@ const BackArrowIcon: React.FC = () => {
   const isRTL = language === 'ar';
 
   return (
-    isRTL ? <ChevronRight className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" /> : <ChevronLeft className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" />
+    isRTL ? <ChevronRight className="w-5 h-5" aria-hidden="true" /> : <ChevronLeft className="w-5 h-5" aria-hidden="true" />
   );
 };
 

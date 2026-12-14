@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Bell, Building, CalendarDays, ChevronLeft, ClipboardList, LayoutGrid, Plus, Search, Share2 } from 'lucide-react';
+import { notify } from '../components/Toaster';
+import { cleanNumberInput } from '../utils/digits';
+import { Bell, CalendarDays, ChartNoAxesCombined, ChevronLeft, ClipboardList, LayoutGrid, Plus, Search, Share2 } from '../components/icons';
 import { tr, isEnglish } from '../utils/tr';
 import { Icon, EmptyState } from '../components/ui';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -191,7 +193,7 @@ const BuildingPage: React.FC = () => {
         setIsEditUnitsModalOpen(false);
       }
     } else {
-      alert(t('deleteBuildingModal.incorrectPasswordError'));
+      notify(t('deleteBuildingModal.incorrectPasswordError'));
     }
   };
 
@@ -268,7 +270,7 @@ const BuildingPage: React.FC = () => {
       const startDate = parseDate(tenantToTerminate.startDate);
       const termDate = parseDate(terminationDate);
       if (startDate && termDate && termDate < startDate) {
-        alert(t('tenantsPage.terminationDateError'));
+        notify(t('tenantsPage.terminationDateError'));
         return;
       }
       terminateContract(decodedBuildingName, tenantToTerminate.flatNo, terminationDate);
@@ -500,7 +502,7 @@ const BuildingPage: React.FC = () => {
               className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
               title={tr('رجوع')}
             >
-              <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" strokeWidth={2.5} aria-hidden="true" />
+              <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" aria-hidden="true" />
             </button>
             <h1 className="font-display text-xl md:text-2xl font-bold text-slate-950 dark:text-white truncate max-w-[150px] md:max-w-[300px]">
               {decodedBuildingName}
@@ -530,7 +532,7 @@ const BuildingPage: React.FC = () => {
                 className="btn-primary h-10 px-4 py-0 rounded-full gap-1.5"
                 title={tr('إضافة مستأجر')}
               >
-                <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
+                <Plus className="w-4 h-4" aria-hidden="true" />
                 <span className="text-sm font-bold">{tr('إضافة')}</span>
               </button>
             )}
@@ -720,7 +722,7 @@ const BuildingPage: React.FC = () => {
           
           {(canViewReports || canViewExpenses) && (
             <button onClick={() => setIsFinanceMenuOpen(true)} className="flex-1 flex flex-col items-center justify-center h-full text-slate-500 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white transition-colors group relative">
-              <LayoutGrid className="w-6 h-6 mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
+              <ChartNoAxesCombined className="w-6 h-6 mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
               <span className="text-[10px] font-bold">{tr('المالية')}</span>
             </button>
           )}
@@ -746,7 +748,7 @@ const BuildingPage: React.FC = () => {
               onClick={isOwner ? handleEditStats : () => setIsViewUnitsModalOpen(true)}
               className={`flex-1 flex flex-col items-center justify-center h-full text-slate-500 transition-colors group relative hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer`}
             >
-              <Building className="w-6 h-6 mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
+              <LayoutGrid className="w-6 h-6 mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
               <span className="text-[10px] font-bold">{tr('الوحدات')}</span>
               <span className="absolute top-1 ml-6 bg-slate-950 dark:bg-white dark:text-slate-950 text-white text-[9px] font-extrabold px-1.5 rounded-full shadow-sm">{stats.totalUnits}</span>
             </button>
@@ -973,11 +975,11 @@ const BuildingPage: React.FC = () => {
             <div>
               <label htmlFor="totalUnits" className="field-label">{t('buildingPage.totalUnitsLabel')}</label>
               <input
-                type="number"
+                type="text" inputMode="numeric" dir="ltr"
                 id="totalUnits"
                 min="0"
                 value={editTotalUnits}
-                onChange={e => setEditTotalUnits(Number(e.target.value))}
+                onChange={e => setEditTotalUnits(Number(cleanNumberInput(e.target.value)))}
                 className="w-full text-center px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-slate-900 font-bold text-lg dark:focus:border-slate-300"
               />
             </div>

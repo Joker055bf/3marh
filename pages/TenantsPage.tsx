@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { CalendarDays, Share2 } from 'lucide-react';
+import { notify } from '../components/Toaster';
+import { CalendarDays, Share2 } from '../components/icons';
 import { Icon } from '../components/ui';
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
@@ -139,7 +140,7 @@ const TenantsPage: React.FC = () => {
       const startDate = parseDate(tenantToTerminate.startDate);
       const termDate = parseDate(terminationDate);
       if (startDate && termDate && termDate < startDate) {
-        alert(t('tenantsPage.terminationDateError'));
+        notify(t('tenantsPage.terminationDateError'));
         return;
       }
       terminateContract(decodedBuildingName, tenantToTerminate.flatNo, terminationDate);

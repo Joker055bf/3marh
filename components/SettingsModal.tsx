@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, ChevronLeft, ChevronRight, CircleCheck, Database, Download, Eye, EyeOff, Lock, LogOut, Mail, Moon, Smartphone, Sun, Trash, Upload, User, Users } from 'lucide-react';
+import { notify } from './Toaster';
+import { Bell, ChevronLeft, ChevronRight, CircleCheck, Database, Download, Eye, EyeOff, Lock, LogOut, Mail, Moon, Smartphone, ShieldCheck, Sun, Trash, Upload, User, Users } from './icons';
 import { tr } from '../utils/tr';
 import { useNavigate } from 'react-router-dom';
 import Modal from './Modal';
@@ -13,8 +14,9 @@ import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
 
 import { useAuth } from '../contexts/AuthContext';
+import { checkIsAdmin } from '../services/adminService';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
-import { getPushStatus, enablePush, disablePush, pushStatusMessage, PushStatus, getPushPrefs, savePushPrefs, PushPrefs } from '../services/pushService';
+import { getPushStatus, enablePush, disablePush, showTestNotification, pushStatusMessage, PushStatus, getPushPrefs, savePushPrefs, PushPrefs } from '../services/pushService';
 
 
 export type View = 'main' | 'changePassword_auth' | 'changePassword_new' | 'forgotPassword_email' | 'forgotPassword_otp' | 'changeLandlord_auth' | 'changeLandlord_new' | 'showContract_auth' | 'data_management' | 'workerManagement_auth' | 'workerManagement_new' | 'changeEmail_auth' | 'changeEmail_new';
@@ -43,6 +45,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
     setTheme, setLanguage, setShowContractInfo, setShowDeleteTerminatedTenant
   } = useSettings();
   const { user } = useAuth();
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    if (isOpen) checkIsAdmin(user?.uid).then(setIsAdmin);
+  }, [isOpen, user?.uid]);
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isInstallable, handleInstallClick } = useInstallPrompt();
@@ -63,7 +69,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
   const [generatedCode, setGeneratedCode] = useState('');
   const [newLandlordName, setNewLandlordName] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [error, setError] = useState('');
+  const [, setErrorState] = useState('');
+  // Errors show as a toast at the top, like the rest of the site.
+  const setError = (message: string) => {
+    setErrorState(message);
+    if (message) notify(message);
+  };
   const [success, setSuccess] = useState('');
 
   const isNative = Capacitor.isNativePlatform();
@@ -100,6 +111,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
         const status = await enablePush(user);
         setPushStatus(status);
         setPushNote(status === 'enabled' ? tr('تم التفعيل ✅ اختر أدناه أنواع الإشعارات التي تريدها.') : pushStatusMessage(status));
+        if (status === 'enabled') void showTestNotification();
       }
     } catch (err) {
       console.error('Push toggle failed:', err);
@@ -303,7 +315,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
         ? tr('تم حفظ البريد ✅ أرسلنا رسالة تأكيد إلى البريد الجديد؛ بعد الضغط على الرابط يمكنك استخدامه لاستعادة كلمة المرور.')
         : tr('تم حفظ البريد الإلكتروني بنجاح ✅');
       setSuccess(message);
-      alert(message);
+      notify(message, 'success');
       setTimeout(() => {
         window.location.reload();
       }, 1500);
@@ -518,6 +530,15 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
                   ))}
                 </div>
               )}
+              {pushStatus === 'enabled' && (
+                <button
+                  type="button"
+                  onClick={async () => { if (!(await showTestNotification())) notify(tr('تعذر عرض الإشعار، تأكد أن الإشعارات مسموحة للموقع في إعدادات الجهاز.')); }}
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 py-2 text-xs font-bold text-white transition-colors"
+                >
+                  <Bell className="w-4 h-4" aria-hidden="true" />{tr('جرّب إشعار الآن')}
+                </button>
+              )}
               {(pushNote || (pushStatus !== 'enabled' && pushStatus !== 'off')) && (
                 <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-300">{pushNote || pushStatusMessage(pushStatus)}</p>
               )}
@@ -593,6 +614,18 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
             </div>
           )}
 
+          {isAdmin && (
+            <div onClick={() => { handleClose(); navigate('/admin'); }} className="px-4 py-3.5 bg-violet-50 dark:bg-violet-900/20 hover:bg-violet-100 dark:hover:bg-violet-900/30 rounded-2xl cursor-pointer flex justify-between items-center border border-violet-100 dark:border-violet-800 transition-all">
+              <div className="flex items-center gap-3">
+                <div className="bg-violet-100 dark:bg-violet-800 p-2 rounded-xl text-violet-700 dark:text-violet-300">
+                  <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <span className="text-base font-bold text-violet-700 dark:text-violet-300">{tr('لوحة التحكم')}</span>
+              </div>
+              <ChevronRight className="w-5 h-5 text-violet-400 rtl:rotate-180" aria-hidden="true" />
+            </div>
+          )}
+
           <div className="border-t border-slate-200 dark:border-slate-700" />
 
           {(isNative || user?.role === 'owner') && (
@@ -631,7 +664,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               accept=".json"
               className="hidden"
             />
-            {error && <p className="text-red-500 text-sm text-center mt-2">{error}</p>}
           </div>
         </div>
       )}
@@ -656,7 +688,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               required 
               className="w-full p-4 border-2 border-slate-100 dark:border-slate-700 rounded-2xl bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-center font-bold text-lg" 
             />
-            {error && <p className="text-red-500 text-sm font-bold">{error}</p>}
             <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-4 rounded-2xl font-bold shadow-lg hover: transition-all active:scale-95 flex items-center justify-center gap-2">
               <span>{tr('دخول')}</span>
               <LogOut className="w-5 h-5" aria-hidden="true" />
@@ -685,7 +716,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               required 
               className="w-full p-4 border-2 border-slate-100 dark:border-slate-700 rounded-2xl bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500 text-center font-bold text-lg" 
             />
-            {error && <p className="text-red-500 text-sm font-bold">{error}</p>}
             <button type="submit" className="w-full bg-red-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-red-500/30 hover:bg-red-700 transition-all flex items-center justify-center gap-2">
               {tr('التالي')}
             </button>
@@ -740,7 +770,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               required 
               className="w-full p-4 border-2 border-slate-100 dark:border-slate-700 rounded-2xl bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 text-center font-bold text-lg" 
             />
-            {error && <p className="text-red-500 text-sm font-bold">{error}</p>}
             <button type="button" onClick={() => { setView('forgotPassword_email'); setError(''); }} className="text-sm text-blue-600 font-bold hover:underline mb-2 block">{t('settings.passwordFlow.forgotLink')}</button>
             <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-4 rounded-2xl font-bold shadow-lg hover: transition-all active:scale-95 flex items-center justify-center gap-2">
               <span>{t('settings.buttons.next')}</span>
@@ -770,7 +799,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               required 
               className="w-full p-4 border-2 border-slate-100 dark:border-slate-700 rounded-2xl bg-slate-50 dark:bg-slate-800 text-center font-bold" 
             />
-            {error && <p className="text-red-500 text-sm font-bold">{error}</p>}
             {success && <p className="text-emerald-600 dark:text-emerald-400 text-sm font-bold leading-relaxed">{success}</p>}
             <button type="submit" disabled={isLoading} className={`w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-4 rounded-xl font-bold shadow-lg ${isLoading ? 'opacity-50' : ''}`}>
               {isLoading ? tr('جاري الإرسال...') : tr('إرسال رابط استعادة كلمة المرور')}
@@ -805,7 +833,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
                 />
               ))}
             </div>
-            {error && <p className="text-red-500 text-sm font-bold">{error}</p>}
             <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-4 rounded-xl font-bold">{tr('تأكيد الرمز')}</button>
           </form>
         </div>
@@ -844,11 +871,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
               />
             </div>
             
-            {error && (
-              <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 text-red-600 dark:text-red-400 rounded-xl text-sm font-bold animate-shake">
-                {error}
-              </div>
-            )}
             
             <button 
               type="submit" 
@@ -871,7 +893,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
           <p className="text-center text-sm text-slate-500 dark:text-slate-400 mb-4">{t('settings.passwordFlow.authMessage')}</p>
           <form onSubmit={handleContractAuth} className="space-y-4">
             <input type="password" placeholder={t('settings.passwordFlow.currentPassword')} value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 focus:outline-none focus:ring-4 focus:ring-blue-500/15" />
-            {error && <p className="text-red-500 text-sm">{error}</p>}
             <button type="button" onClick={() => { setView('forgotPassword_email'); setError(''); }} className="text-sm text-blue-600 hover:underline">{t('settings.passwordFlow.forgotLink')}</button>
             <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-2 rounded-lg">{t('settings.buttons.next')}</button>
           </form>
@@ -886,7 +907,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialV
           <p className="text-center text-sm text-slate-500 dark:text-slate-400 mb-4">{t('settings.landlordFlow.authMessage')}</p>
           <form onSubmit={handleLandlordAuth} className="space-y-4">
             <input type="password" placeholder={t('settings.passwordFlow.currentPassword')} value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 focus:outline-none focus:ring-4 focus:ring-blue-500/15" />
-            {error && <p className="text-red-500 text-sm">{error}</p>}
             <button type="button" onClick={() => { setView('forgotPassword_email'); setError(''); }} className="text-sm text-blue-600 hover:underline">{t('settings.passwordFlow.forgotLink')}</button>
             <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-2 rounded-lg">{t('settings.buttons.next')}</button>
           </form>

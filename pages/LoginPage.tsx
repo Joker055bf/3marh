@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Building, ChevronLeft, Info, Lock, Mail, TriangleExclamationPoint, User } from 'lucide-react';
+import { Building, BuildingMark, ChevronLeft, Info, Lock, Mail, User } from '../components/icons';
 import { tr } from '../utils/tr';
+import { notify } from '../components/Toaster';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from '../hooks/useTranslation';
 import { setLandlordName } from '../services/dbService';
@@ -19,7 +20,12 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
   const [confirmPassword, setConfirmPassword] = useState('');
   const [landlordName, setLandlordNameState] = useState('');
   const [email, setEmail] = useState('');
-  const [error, setError] = useState('');
+  const [, setErrorState] = useState('');
+  // Errors show as a toast at the top, like the rest of the site.
+  const setError = (message: string) => {
+    setErrorState(message);
+    if (message) notify(message);
+  };
 
   // Forgot Password States
   const [recoveryEmail, setRecoveryEmail] = useState('');
@@ -201,12 +207,6 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
           </div>
         )}
 
-        {error && (
-          <div className="p-3 bg-red-50 dark:bg-red-900/30 border border-red-100 dark:border-red-800 text-red-600 dark:text-red-400 rounded-xl text-sm flex items-start gap-2 animate-shake">
-            <TriangleExclamationPoint className="w-5 h-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{error}</span>
-          </div>
-        )}
 
         <button
           type="submit"
@@ -275,12 +275,6 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
             />
           </div>
         </div>
-        {error && (
-          <div className="p-3 bg-red-50 dark:bg-red-900/30 border border-red-100 dark:border-red-800 text-red-600 dark:text-red-400 rounded-xl text-sm flex items-start gap-2 animate-shake">
-            <TriangleExclamationPoint className="w-5 h-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{error}</span>
-          </div>
-        )}
         <button type="submit" disabled={isLoading} className={`w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-4 rounded-xl font-bold shadow-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-all ${isLoading ? 'opacity-50' : ''}`}>
           {isLoading ? tr('جاري الإرسال...') : tr('إرسال رابط استعادة كلمة المرور')}
         </button>
@@ -306,7 +300,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login', onShowIntr
             <div className="relative">
               <div className="absolute inset-0 bg-blue-500 rounded-3xl blur-xl opacity-30 scale-110" />
               <div className="relative brand-mark p-4 rounded-3xl animate-float">
-                <Building className="w-11 h-11 text-white" aria-hidden="true" />
+                <BuildingMark className="w-11 h-11 text-white" aria-hidden="true" />
               </div>
             </div>
           </div>

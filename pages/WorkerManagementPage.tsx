@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { ChevronLeft, Pencil, Plus, Trash } from 'lucide-react';
+import { notify } from '../components/Toaster';
+import { ChevronLeft, UserPen, Plus, Trash } from '../components/icons';
 import { tr } from '../utils/tr';
 import { Icon, IconName } from '../components/ui';
 import { useNavigate } from 'react-router-dom';
@@ -101,7 +102,12 @@ const WorkerManagementPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingWorkerId, setEditingWorkerId] = useState<string | null>(null);
   const [form, setForm] = useState<WorkerFormState>(emptyForm());
-  const [error, setError] = useState('');
+  const [, setErrorState] = useState('');
+  // Errors show as a toast at the top, like the rest of the site.
+  const setError = (message: string) => {
+    setErrorState(message);
+    if (message) notify(message);
+  };
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
 
   const showToast = (msg: string, type: 'success' | 'error' = 'success') => {
@@ -239,13 +245,13 @@ const WorkerManagementPage: React.FC = () => {
             <div className="flex items-center gap-2 min-w-0">
               <button onClick={() => navigate(-1)}
                 className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
-                <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" strokeWidth={2.5} aria-hidden="true" />
+                <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" aria-hidden="true" />
               </button>
               <h1 className="font-display text-xl font-bold text-slate-950 dark:text-white truncate">{tr('حسابات العمال')}</h1>
             </div>
             <button onClick={handleOpenAdd}
               className="btn-primary flex-none h-10 px-4 py-0 rounded-full text-sm whitespace-nowrap">
-              <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
+              <Plus className="w-4 h-4" aria-hidden="true" />
               {tr('إضافة عامل')}
             </button>
           </div>
@@ -280,7 +286,7 @@ const WorkerManagementPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <button onClick={() => handleOpenEdit(w)}
                     className="p-2 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">
-                    <Pencil className="w-4 h-4" aria-hidden="true" />
+                    <UserPen className="w-4 h-4" aria-hidden="true" />
                   </button>
                   <button onClick={() => handleDelete(w.workerId || w.username, w.workerName || w.username)}
                     className="p-2 text-red-500 dark:text-red-400 bg-red-50 dark:bg-red-900/30 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors">
@@ -324,11 +330,6 @@ const WorkerManagementPage: React.FC = () => {
                 </div>
               </div>
 
-              {error && (
-                <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm font-bold p-3 rounded-xl">
-                  ⚠️ {error}
-                </div>
-              )}
 
               {/* Grouped Permissions */}
               <div>

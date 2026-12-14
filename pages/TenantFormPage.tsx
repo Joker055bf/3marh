@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { CalendarDays, Camera, ChevronDown, ChevronLeft, IdCard, Image, Lock } from 'lucide-react';
+import { notify } from '../components/Toaster';
+import { cleanNumberInput } from '../utils/digits';
+import { CalendarDays, Camera, ChevronDown, ChevronLeft, IdCard, Image, Lock } from '../components/icons';
 import { tr, isEnglish } from '../utils/tr';
 import { Icon, IconName } from '../components/ui';
 import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
@@ -188,7 +190,7 @@ const TenantFormPage: React.FC = () => {
     };
 
     const handleDurationChange = (valStr: string) => {
-        let val = valStr.replace(/[^0-9]/g, '');
+        let val = cleanNumberInput(valStr);
         if (val === '') {
             setTenant(prev => ({ ...prev, duration: '' as any }));
             return;
@@ -234,7 +236,7 @@ const TenantFormPage: React.FC = () => {
         const numericInputFields = ['idNumber', 'phone', 'flatNo', 'electricityMeterNumber', 'contractNo', 'amount', 'paymentsCount'];
 
         if (numericInputFields.includes(name)) {
-            const sanitizedValue = value.replace(/[^0-9]/g, '');
+            const sanitizedValue = cleanNumberInput(value);
             if (name === 'paymentsCount') {
                 if (tenant.paymentFrequency && tenant.paymentFrequency !== 'custom') {
                     return; // Prevent editing when a frequency is selected
@@ -393,7 +395,7 @@ const TenantFormPage: React.FC = () => {
             setIsSuccessModalOpen(true);
         } catch (error: any) {
             if (error.message === 'DUPLICATE_FLAT_NO') {
-                alert(t('tenantForm.duplicateFlatError'));
+                notify(t('tenantForm.duplicateFlatError'));
             }
             console.error(error.message);
         } finally {
@@ -413,7 +415,7 @@ const TenantFormPage: React.FC = () => {
             setIsUnlockModalOpen(false);
             setUnlockPassword('');
         } else {
-            alert(t('deleteBuildingModal.incorrectPasswordError'));
+            notify(t('deleteBuildingModal.incorrectPasswordError'));
         }
     };
 
@@ -462,7 +464,7 @@ const TenantFormPage: React.FC = () => {
                             className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
                             title={tr('رجوع')}
                         >
-                            <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" strokeWidth={2.5} aria-hidden="true" />
+                            <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" aria-hidden="true" />
                         </button>
                         <h1 className="font-display text-xl md:text-2xl font-bold text-slate-950 dark:text-white truncate max-w-[250px]">
                             {isEditing || isRenewing ? tenant.name : pageTitle}
@@ -703,7 +705,7 @@ const TenantFormPage: React.FC = () => {
                                 name="phone"
                                 value={tenant.phone}
                                 onChange={(e) => {
-                                    let val = e.target.value.replace(/[^0-9]/g, '');
+                                    let val = cleanNumberInput(e.target.value);
                                     if (val.length > 0 && !val.startsWith('05')) {
                                         if (val === '0') {
                                             // typed 0, wait for 5

@@ -91,7 +91,7 @@ const translations = {
             noUnits: 'لا توجد وحدات لعرضها',
             secretCode: 'كلمة المرور',
             saveUpdate: 'تحديث',
-            occupied: 'محجوزة',
+            occupied: 'مشغولة',
             available: 'متاحة',
             incompletePayments: 'الدفعات الغير مكتملة',
             viewIncompletePaymentsButton: 'الدفعات الناقصة',

@@ -14,6 +14,9 @@ import IntroPage from './pages/IntroPage';
 import WorkerManagementPage from './pages/WorkerManagementPage';
 import EventsPage from './pages/EventsPage';
 import ContactPage from './pages/ContactPage';
+import Toaster from './components/Toaster';
+import AdminPage from './pages/AdminPage';
+import AnnouncementBanner from './components/AnnouncementBanner';
 
 const INTRO_SEEN_KEY = 'rentals_intro_seen';
 
@@ -50,6 +53,8 @@ const AppRoutes: React.FC = () => {
   }
 
   return (
+    <>
+    <AnnouncementBanner uid={user?.uid} />
     <Routes>
       <Route path="/" element={<MainPage />} />
       <Route path="/:buildingName" element={<BuildingPage />} />
@@ -65,8 +70,10 @@ const AppRoutes: React.FC = () => {
       <Route path="/events" element={<EventsPage />} />
       <Route path="/:buildingName/events" element={<EventsPage />} />
       <Route path="/contact" element={<ContactPage />} />
+      <Route path="/admin" element={<AdminPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 };
 
@@ -78,6 +85,7 @@ function App() {
     <AuthProvider>
       <BrowserRouter basename={basename}>
         <AppRoutes />
+        <Toaster />
       </BrowserRouter>
     </AuthProvider>
   );

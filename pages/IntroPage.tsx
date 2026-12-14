@@ -1,6 +1,6 @@
 import React from 'react';
 import { tr } from '../utils/tr';
-import { Building, FileText, Bell, ChartNoAxesCombined, ReceiptText, Users, Smartphone, ShieldCheck, Check, ArrowLeft, type LucideIcon } from 'lucide-react';
+import { Building, FileText, Bell, ChartNoAxesCombined, ReceiptText, Users, Smartphone, ShieldCheck, Check, ArrowLeft, type AppIcon } from '../components/icons';
 
 // Shown to visitors before their first sign-in: what the app is and what it does.
 // The two buttons hand over to the login screen, in sign-up or sign-in mode.
@@ -11,7 +11,7 @@ interface IntroPageProps {
 
 type Feature = { title: string; text: string; icon: React.ReactNode; tint: string };
 
-const Icon: React.FC<{ d: LucideIcon; className?: string }> = ({ d: Glyph, className = 'w-6 h-6' }) => (
+const Icon: React.FC<{ d: AppIcon; className?: string }> = ({ d: Glyph, className = 'w-6 h-6' }) => (
   <Glyph className={className} aria-hidden="true" />
 );
 

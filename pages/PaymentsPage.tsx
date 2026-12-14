@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Check, ChevronDown, ChevronLeft, Clock, Share2, X } from 'lucide-react';
+import { notify } from '../components/Toaster';
+import { cleanNumberInput } from '../utils/digits';
+import { Check, ChevronDown, ChevronLeft, Clock, Share2, X } from '../components/icons';
 import { tr } from '../utils/tr';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { createRoot } from 'react-dom/client';
@@ -126,11 +128,11 @@ const PaymentsPage: React.FC = () => {
                 const remaining = Math.round((selectedPaymentForModal.amount - (selectedPaymentForModal.paidAmount || 0)) * 100) / 100;
                 // Keep the dialog open on a bad amount instead of saving something else silently.
                 if (!(amount > 0)) {
-                    alert(tr('اكتب المبلغ المدفوع.'));
+                    notify(tr('اكتب المبلغ المدفوع.'));
                     return;
                 }
                 if (amount > remaining + 0.001) {
-                    alert(tr('المبلغ أكبر من المتبقي لهذه الدفعة') + ` (${remaining.toFixed(2)}).`);
+                    notify(tr('المبلغ أكبر من المتبقي لهذه الدفعة') + ` (${remaining.toFixed(2)}).`);
                     return;
                 }
                 const newTotal = (selectedPaymentForModal.paidAmount || 0) + amount;
@@ -209,7 +211,7 @@ const PaymentsPage: React.FC = () => {
 
         } catch (err) {
             console.error('Failed to generate receipt for sharing:', err);
-            alert(t('share.generationError'));
+            notify(t('share.generationError'));
         } finally {
             root.unmount();
             document.body.removeChild(container);
@@ -300,7 +302,7 @@ const PaymentsPage: React.FC = () => {
 
         } catch (err) {
             console.error('Failed to generate statement for sharing:', err);
-            alert(t('share.generationError'));
+            notify(t('share.generationError'));
         } finally {
             root.unmount();
             document.body.removeChild(container);
@@ -323,7 +325,7 @@ const PaymentsPage: React.FC = () => {
                     <div className="flex items-center justify-between px-4 py-3">
                         <div className="flex items-center gap-2">
                             <button onClick={() => navigate(backLink)} className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
-                                <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" strokeWidth={2.5} aria-hidden="true" />
+                                <ChevronLeft className="w-5 h-5 rtl:rotate-180 transform" aria-hidden="true" />
                             </button>
                             <h1 className="font-display text-lg font-semibold text-slate-400">{isLoaded ? t('paymentsPage.tenantNotFound') : t('paymentsPage.loading')}</h1>
                         </div>
@@ -366,7 +368,7 @@ const PaymentsPage: React.FC = () => {
                             className="icon-btn bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
                             title={tr('رجوع')}
                         >
-                            <ChevronLeft className="w-4 h-4 rtl:rotate-180 transform" strokeWidth={2.5} aria-hidden="true" />
+                            <ChevronLeft className="w-4 h-4 rtl:rotate-180 transform" aria-hidden="true" />
                         </button>
                         <h1 className="font-display text-xl font-bold text-slate-950 dark:text-white truncate max-w-[200px]">
                             {tenant.name}
@@ -660,14 +662,13 @@ const PaymentsPage: React.FC = () => {
                                     {t('paymentsPage.howMuchPaid')}
                                 </label>
                                 <input
-                                    type="number"
-                                    min="0"
+                                    type="text" inputMode="decimal" dir="ltr"
                                     max={selectedPaymentForModal ? selectedPaymentForModal.amount - (selectedPaymentForModal.paidAmount || 0) : 0}
                                     value={partialPaidAmount}
                                     onChange={(e) => {
-                                        const val = e.target.value;
-                                        if (val === '') {
-                                            setPartialPaidAmount('');
+                                        const val = cleanNumberInput(e.target.value, true);
+                                        if (val === '' || val === '.') {
+                                            setPartialPaidAmount(val);
                                             return;
                                         }
                                         const numVal = Number(val);

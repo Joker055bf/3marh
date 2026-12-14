@@ -6,6 +6,10 @@ rules_version = '2';
 // - An owner's data (users/{ownerId} and its idPhotos) is reachable only by that owner and their workers.
 // - usernames/{name} maps a username to its login so people can sign in by username. It can be read
 //   one document at a time (you must already know the username) but never listed.
+// - Site admins are listed in admins/{uid}. That list is added by hand in the Firebase console;
+//   the app can only check its own entry. Admins read contact messages, when accounts joined and
+//   were last opened, and workers' names (never anyone's tenants or payments), and they write
+//   the site-wide announcement and private notes to one login.
 // - Everything else, including the old users/global_system password list, is closed.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -27,6 +31,12 @@ service cloud.firestore {
     }
     function ownerOf(ownerId) {
       return memberOf(ownerId) && account().role == 'owner';
+    }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function shortString(v, max) {
+      return v is string && v.size() <= max;
     }
 
     // Fields of an owner's data document that only the owner may change
@@ -77,10 +87,12 @@ service cloud.firestore {
     }
 
     match /accounts/{uid} {
-      allow get: if signedIn() && (request.auth.uid == uid || ownerOf(resource.data.ownerId));
+      allow get: if signedIn() && (request.auth.uid == uid || ownerOf(resource.data.ownerId) || isAdmin());
 
       // An owner listing their workers: where('ownerId', '==', <own ownerId>).
-      allow list: if hasAccount() && account().role == 'owner' && resource.data.ownerId == account().ownerId;
+      allow list: if (hasAccount() && account().role == 'owner' && resource.data.ownerId == account().ownerId)
+        // Admin page: an owner's workers, to send one of them a message.
+        || isAdmin();
 
       allow create: if signedIn() && (
         // New owner registering themselves: ownerId must equal their username, and they must
@@ -135,6 +147,69 @@ service cloud.firestore {
       );
 
       allow delete: if signedIn() && resource.data.role == 'worker' && ownerOf(resource.data.ownerId);
+    }
+
+    // Who is an admin: readable only by that same login, never writable from the app.
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // "Contact us" messages: any signed-in user can send one; only admins can read them
+    // or mark them read. Nobody can edit or delete a message from the app.
+    match /contactMessages/{messageId} {
+      allow create: if hasAccount()
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'name', 'email', 'message', 'createdAt', 'read'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time
+        && shortString(request.resource.data.username, 100)
+        && shortString(request.resource.data.name, 100)
+        && shortString(request.resource.data.email, 200)
+        && shortString(request.resource.data.message, 2000)
+        && request.resource.data.message.size() > 0;
+      allow read: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
+      allow delete: if false;
+    }
+
+    // When an owner's account joined and was last opened (nothing else), for the admin page.
+    match /accountStats/{ownerId} {
+      allow create, update: if ownerOf(ownerId)
+        && request.resource.data.keys().hasOnly(['uid', 'joinedAt', 'lastSeen'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.lastSeen == request.time
+        && (request.resource.data.joinedAt == null || request.resource.data.joinedAt is timestamp);
+      allow read: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Private notes from the admin to one login. Only the admin writes them; only the
+    // addressee reads them, and can only mark them read.
+    match /userMessages/{messageId} {
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['toUid', 'text', 'createdAt', 'read'])
+        && shortString(request.resource.data.toUid, 128)
+        && shortString(request.resource.data.text, 1000)
+        && request.resource.data.text.size() > 0
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin() || (signedIn() && resource.data.toUid == request.auth.uid);
+      allow update: if signedIn() && resource.data.toUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow delete: if false;
+    }
+
+    // The one announcement shown to every signed-in user; only admins change it.
+    match /config/announcement {
+      allow get: if signedIn();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['text', 'active', 'updatedAt'])
+        && shortString(request.resource.data.text, 300)
+        && request.resource.data.active is bool
+        && request.resource.data.updatedAt == request.time;
     }
   }
 }

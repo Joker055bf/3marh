@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight } from './icons';
 import { tr, isEnglish } from '../utils/tr';
 import { createPortal } from 'react-dom';
 import Modal from './Modal';
@@ -99,11 +99,11 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({ isOpen, onClose, onSe
 
     const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
 
-    const getDayName = (date: Date) => new Intl.DateTimeFormat(isEnglish() ? 'en-GB' : 'ar-SA', { weekday: 'long', calendar: 'gregory' }).format(date);
-    const getMonthName = (date: Date) => new Intl.DateTimeFormat(isEnglish() ? 'en-GB' : 'ar-SA', { month: 'long', calendar: 'gregory' }).format(date);
+    const getDayName = (date: Date) => new Intl.DateTimeFormat(isEnglish() ? 'en-GB' : 'ar-SA-u-nu-latn', { weekday: 'long', calendar: 'gregory' }).format(date);
+    const getMonthName = (date: Date) => new Intl.DateTimeFormat(isEnglish() ? 'en-GB' : 'ar-SA-u-nu-latn', { month: 'long', calendar: 'gregory' }).format(date);
 
-    // Arabic locales can be tricky with short names, so we might want manual ones if 'ar-SA' isn't perfect.
-    // But let's try Intl first. 'ar-SA' usually formats well.
+    // Arabic locales can be tricky with short names, so we might want manual ones if 'ar-SA-u-nu-latn' isn't perfect.
+    // But let's try Intl first. 'ar-SA-u-nu-latn' usually formats well.
 
     const handleDaySelect = (day: number) => {
         const newDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), day, 12, 0, 0, 0);

@@ -1,6 +1,7 @@
 import { tr } from '../utils/tr';
 import React, { useState, useEffect } from 'react';
-import { ArrowDownUp, Banknote, CalendarDays, CircleCheck, ClipboardList, type LucideIcon, Share2 } from 'lucide-react';
+import { notify } from '../components/Toaster';
+import { ArrowDownUp, Banknote, CalendarDays, CircleCheck, ClipboardList, type AppIcon, Share2 } from '../components/icons';
 import { useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Header from '../components/Header';
@@ -470,7 +471,7 @@ const RentalsReportPage: React.FC = () => {
 
         } catch (err) {
             console.error('Failed to generate report for sharing:', err);
-            alert(t('share.generationError'));
+            notify(t('share.generationError'));
         } finally {
             setIsSharing(false);
             root.unmount();
@@ -488,7 +489,7 @@ const RentalsReportPage: React.FC = () => {
         );
     }
 
-    const kpiCards: { key: CardKey; label: string; value: number; accent: string; icon: LucideIcon }[] = [
+    const kpiCards: { key: CardKey; label: string; value: number; accent: string; icon: AppIcon }[] = [
         {
             key: 'due',
             label: t('rentalsReportPage.totalDue'),

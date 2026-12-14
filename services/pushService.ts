@@ -95,6 +95,28 @@ export const enablePush = async (user: User): Promise<PushStatus> => {
   return 'enabled';
 };
 
+/** Shows a notification on this device right now, so the user can see what they look like. */
+export const showTestNotification = async (): Promise<boolean> => {
+  if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return false;
+  try {
+    const registration = await getRegistration();
+    const base = basePath();
+    await registration.showNotification('متابعة عقاراتي', {
+      body: 'الإشعارات شغالة ✅ بتوصلك تنبيهات الدفعات والعقود كل صباح الساعة 9.',
+      icon: `${base}icon-192x192.png`,
+      badge: `${base}icon-192x192.png`,
+      dir: 'rtl',
+      lang: 'ar',
+      tag: 'test-notification',
+      data: { url: base },
+    });
+    return true;
+  } catch (err) {
+    console.warn('Test notification failed', err);
+    return false;
+  }
+};
+
 /** Stops notifications on this device (also called on logout). */
 export const disablePush = async (user: User | null): Promise<void> => {
   const token = readToken();

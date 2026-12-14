@@ -1,0 +1,70 @@
+import React from 'react';
+import { IconGlyph } from './IconGlyph';
+import { iconSet, type IconDefinition } from './icon-catalog';
+
+export { IconGlyph } from './IconGlyph';
+export { iconSet } from './icon-catalog';
+
+type GlyphProps = Omit<React.ComponentProps<typeof IconGlyph>, 'icon'>;
+export type AppIcon = React.FC<GlyphProps>;
+
+const make = (icon: IconDefinition, name: string): AppIcon => {
+  const C: AppIcon = (props) => <IconGlyph icon={icon} {...props} />;
+  C.displayName = name;
+  return C;
+};
+
+// The site's own 3marh icons, one component per spot in the app.
+export const Building = make(iconSet.building, 'Building');
+export const BuildingMark = make(iconSet.buildingMark, 'BuildingMark');
+export const Banknote = make(iconSet.money, 'Banknote');
+export const ReceiptText = make(iconSet.receipt, 'ReceiptText');
+export const NotebookPen = make(iconSet.note, 'NotebookPen');
+export const ClipboardList = make(iconSet.clipboard, 'ClipboardList');
+export const Users = make(iconSet.users, 'Users');
+export const Bell = make(iconSet.bell, 'Bell');
+export const Search = make(iconSet.search, 'Search');
+export const ChartNoAxesCombined = make(iconSet.report, 'ChartNoAxesCombined');
+export const TriangleExclamationPoint = make(iconSet.warning, 'TriangleExclamationPoint');
+export const Download = make(iconSet.download, 'Download');
+export const ChevronLeft = make(iconSet.chevronLeft, 'ChevronLeft');
+export const ChevronRight = make(iconSet.chevronRight, 'ChevronRight');
+export const ChevronDown = make(iconSet.chevronDown, 'ChevronDown');
+export const Plus = make(iconSet.plus, 'Plus');
+export const Pencil = make(iconSet.edit, 'Pencil');
+export const CircleX = make(iconSet.cancelled, 'CircleX');
+export const CircleCheck = make(iconSet.complete, 'CircleCheck');
+export const Clock = make(iconSet.partial, 'Clock');
+export const Undo2 = make(iconSet.undo, 'Undo2');
+export const Trash = make(iconSet.trash, 'Trash');
+export const User = make(iconSet.user, 'User');
+export const UserPen = make(iconSet.userEdit, 'UserPen');
+export const Dot = make(iconSet.dot, 'Dot');
+export const House = make(iconSet.home, 'House');
+export const Settings = make(iconSet.settings, 'Settings');
+export const MessageCircle = make(iconSet.message, 'MessageCircle');
+export const LogOut = make(iconSet.logout, 'LogOut');
+export const ArrowLeft = make(iconSet.arrowLeft, 'ArrowLeft');
+export const CalendarDays = make(iconSet.calendar, 'CalendarDays');
+export const Lock = make(iconSet.lock, 'Lock');
+export const X = make(iconSet.close, 'X');
+export const Sun = make(iconSet.sun, 'Sun');
+export const Moon = make(iconSet.moon, 'Moon');
+export const Database = make(iconSet.database, 'Database');
+export const Smartphone = make(iconSet.phone, 'Smartphone');
+export const Mail = make(iconSet.mail, 'Mail');
+export const Upload = make(iconSet.upload, 'Upload');
+export const LayoutGrid = make(iconSet.units, 'LayoutGrid');
+export const Share2 = make(iconSet.share, 'Share2');
+export const CircleExclamationPoint = make(iconSet.alert, 'CircleExclamationPoint');
+export const Send = make(iconSet.send, 'Send');
+export const Info = make(iconSet.info, 'Info');
+export const ArrowDownUp = make(iconSet.income, 'ArrowDownUp');
+export const IdCard = make(iconSet.identity, 'IdCard');
+export const Camera = make(iconSet.camera, 'Camera');
+export const Image = make(iconSet.image, 'Image');
+export const Check = make(iconSet.check, 'Check');
+export const Eye = make(iconSet.eye, 'Eye');
+export const EyeOff = make(iconSet.eyeOff, 'EyeOff');
+export const FileText = make(iconSet.document, 'FileText');
+export const ShieldCheck = make(iconSet.shield, 'ShieldCheck');

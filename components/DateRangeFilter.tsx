@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarDays, X } from 'lucide-react';
+import { CalendarDays, X } from './icons';
 import { useTranslation } from '../hooks/useTranslation';
 import { formatDateForInput, formatDateForDisplayPadded, parseDate } from '../utils/dateUtils';
 import DatePickerModal from './DatePickerModal';
@@ -125,7 +125,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                         title={t('dateFilter.clear')}
                         aria-label={t('dateFilter.clear')}
                     >
-                        <X className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
+                        <X className="w-4 h-4" aria-hidden="true" />
                     </button>
                 )}
             </div>

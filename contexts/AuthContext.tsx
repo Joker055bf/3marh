@@ -4,6 +4,7 @@ import { setDbPrefix, markSetupComplete } from '../services/dbService';
 import { fetchFromFirebase, auth } from '../services/firebase';
 import { loadAccount, signOutUser, AuthError, isRegistrationInProgress } from '../services/authService';
 import { disablePush } from '../services/pushService';
+import { reportAccountSummary } from '../services/adminService';
 import { tr } from '../utils/tr';
 
 import { User } from '../types';
@@ -84,6 +85,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await syncFirebaseData(account.ownerId);
     localStorage.setItem(SESSION_KEY, JSON.stringify(account));
     setUser(account);
+    void reportAccountSummary(account); // counts only, for the admin page
   };
 
   const clearSession = () => {

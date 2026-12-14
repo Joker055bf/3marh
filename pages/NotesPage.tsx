@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { notify } from '../components/Toaster';
 import { Icon, EmptyState } from '../components/ui';
 import { useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
@@ -30,7 +31,7 @@ const NotesPage: React.FC = () => {
 
     const handleAddNote = () => {
         if (!newNote.note.trim()) {
-            alert(t('notesPage.fillAllFields'));
+            notify(t('notesPage.fillAllFields'));
             return;
         }
         addNote({ building: decodedBuildingName, ...newNote });

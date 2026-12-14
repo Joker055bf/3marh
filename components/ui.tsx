@@ -3,10 +3,10 @@ import React from 'react';
 import {
   Building, Banknote, ReceiptText, NotebookPen, ClipboardList, Users, Bell, Search, ChartNoAxesCombined,
   TriangleExclamationPoint, Download, ChevronLeft, Plus, Pencil, CircleX, CircleCheck, Clock, Undo2, Trash,
-  User, Dot, House, Settings, MessageCircle, LogOut, ArrowLeft, CalendarDays, type LucideIcon,
-} from 'lucide-react';
+  User, Dot, House, Settings, MessageCircle, LogOut, ArrowLeft, CalendarDays, type AppIcon,
+} from './icons';
 
-// Shared line icons (Lucide) so every screen uses the same icon style.
+// Shared line icons (3marh) so every screen uses the same icon style.
 export const ICONS = {
   building: Building,
   cash: Banknote,
@@ -35,11 +35,11 @@ export const ICONS = {
   logout: LogOut,
   arrowLeft: ArrowLeft,
   calendar: CalendarDays,
-} satisfies Record<string, LucideIcon>;
+} satisfies Record<string, AppIcon>;
 
 export type IconName = keyof typeof ICONS;
 
-export const Icon: React.FC<{ name: IconName; className?: string; strokeWidth?: number }> = ({ name, className = 'w-5 h-5', strokeWidth = 2 }) => {
+export const Icon: React.FC<{ name: IconName; className?: string; strokeWidth?: number }> = ({ name, className = 'w-5 h-5', strokeWidth = 1.75 }) => {
   const Glyph = ICONS[name];
   return <Glyph className={className} strokeWidth={strokeWidth} aria-hidden="true" />;
 };

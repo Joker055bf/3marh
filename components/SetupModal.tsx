@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { notify } from './Toaster';
 import { useTranslation } from '../hooks/useTranslation';
 import { setLandlordName, setDeletePassword, markSetupComplete } from '../services/dbService';
 
@@ -13,7 +14,12 @@ const SetupModal: React.FC<SetupModalProps> = ({ isOpen, onComplete }) => {
   const [landlordName, setLandlordNameState] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
+  const [, setErrorState] = useState('');
+  // Errors show as a toast at the top, like the rest of the site.
+  const setError = (message: string) => {
+    setErrorState(message);
+    if (message) notify(message);
+  };
 
   const handleLandlordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +70,6 @@ const SetupModal: React.FC<SetupModalProps> = ({ isOpen, onComplete }) => {
                   className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
                 />
               </div>
-              {error && <p className="text-red-500 text-sm text-center">{error}</p>}
               <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors">
                 {t('setupModal.nextButton')}
               </button>
@@ -101,7 +106,6 @@ const SetupModal: React.FC<SetupModalProps> = ({ isOpen, onComplete }) => {
                   className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/60 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
                 />
               </div>
-              {error && <p className="text-red-500 text-sm text-center">{error}</p>}
               <button type="submit" className="w-full bg-slate-950 dark:bg-white dark:text-slate-950 text-white py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors">
                 {t('setupModal.finishButton')}
               </button>

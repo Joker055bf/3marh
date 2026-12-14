@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Building as LucideBuilding, Plus, Settings, Trash } from 'lucide-react';
+import { notify } from '../components/Toaster';
+import { cleanNumberInput } from '../utils/digits';
+import { Building as LucideBuilding, Plus, Settings, Trash } from '../components/icons';
 import { tr } from '../utils/tr';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
@@ -92,7 +94,7 @@ const MainPage: React.FC = () => {
       setIsAddModalOpen(false);
     } catch (error: any) {
       if (error.message === 'DUPLICATE_BUILDING_NAME') {
-        alert(t('addBuildingModal.duplicateError'));
+        notify(t('addBuildingModal.duplicateError'));
       }
     }
   };
@@ -113,7 +115,7 @@ const MainPage: React.FC = () => {
       setIsDeleteModalOpen(false);
       setBuildingToDelete(null);
     } else {
-      alert(t('deleteBuildingModal.incorrectPasswordError'));
+      notify(t('deleteBuildingModal.incorrectPasswordError'));
     }
   };
 
@@ -262,11 +264,10 @@ const MainPage: React.FC = () => {
                 <div>
                   <label htmlFor="totalUnits" className="field-label">{t('buildingPage.totalUnitsLabel')}</label>
                   <input
-                    type="number"
+                    type="text" inputMode="numeric" dir="ltr"
                     id="totalUnits"
-                    min="0"
                     value={newTotalUnits}
-                    onChange={e => setNewTotalUnits(e.target.value)}
+                    onChange={e => setNewTotalUnits(cleanNumberInput(e.target.value))}
                     required
                     className="field"
                   />

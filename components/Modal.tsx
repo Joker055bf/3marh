@@ -1,5 +1,5 @@
 import React, { ReactNode, useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { X } from './icons';
 import { createPortal } from 'react-dom';
 import { tr } from '../utils/tr';
 
@@ -52,7 +52,7 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
               aria-label={tr('إغلاق')}
               className="flex-none w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
             >
-              <X className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           <div>

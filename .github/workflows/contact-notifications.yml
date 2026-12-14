@@ -1,0 +1,31 @@
+name: Contact message notifications
+
+on:
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'  # about every 10 minutes (off the hour: GitHub delays on-the-hour jobs)
+  workflow_dispatch: {}                 # "Run workflow" button for a manual run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contact-notifications
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: notify
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        run: npm install --prefix notify --no-audit --no-fund
+      - name: Send notifications
+        run: node notify/send-contact.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

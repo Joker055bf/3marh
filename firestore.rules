@@ -69,6 +69,21 @@ service cloud.firestore {
       // Deleting the whole data document wipes every building: owner only.
       allow delete: if ownerId != 'global_system' && ownerOf(ownerId);
 
+      // One document per kind of data (the layout the app uses now). Lists are { items: [...] };
+      // profile holds the owner's settings. Workers may change everything except buildings and
+      // the profile, same as in the old single document above.
+      match /data/{docId} {
+        allow read: if ownerId != 'global_system' && memberOf(ownerId);
+        allow create, update: if ownerId != 'global_system'
+          && docId in ['buildings', 'tenants', 'payments', 'expenses', 'deposits', 'notes', 'activity', 'profile']
+          && (ownerOf(ownerId)
+            || (memberOf(ownerId) && docId in ['tenants', 'payments', 'expenses', 'deposits', 'notes', 'activity']))
+          && (docId == 'profile'
+            ? request.resource.data.keys().hasOnly(['landlord_name', 'secret_word', 'email'])
+            : request.resource.data.keys().hasOnly(['items']) && request.resource.data.items is list);
+        allow delete: if ownerId != 'global_system' && ownerOf(ownerId);
+      }
+
       match /idPhotos/{photoId} {
         allow read, delete: if memberOf(ownerId);
         // Only an image data URL and its timestamp (a document is capped at 1 MB anyway).

@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { initializeFirestore, doc, setDoc, getDoc, connectFirestoreEmulator } from "firebase/firestore";
+import { initializeFirestore, doc, setDoc, getDoc, getDocs, collection, connectFirestoreEmulator } from "firebase/firestore";
 import { getAuth, connectAuthEmulator } from "firebase/auth";
 
 
@@ -39,15 +39,48 @@ try {
 }
 
 /**
- * Syncs a specific key to Firestore under the current user's document.
+ * Cloud layout, one document per kind of data under the owner:
+ *   users/{ownerId}/data/buildings   { items: [...] }   (also tenants, payments, expenses,
+ *   users/{ownerId}/data/activity    { items: [...] }    deposits, notes)
+ *   users/{ownerId}/data/profile     { landlord_name, secret_word, ... }
+ * Each document has its own 1 MB limit. Locally the app still uses the
+ * "rentals_<ownerId>_<key>" localStorage keys; these helpers translate between the two.
+ * Accounts that haven't been moved yet still have everything as fields of users/{ownerId};
+ * reading merges that old document under the new ones, so a half-moved account loads whole.
+ */
+const LIST_DOCS: Record<string, string> = {
+  buildings: 'buildings',
+  tenants: 'tenants',
+  payments: 'payments',
+  expenses: 'expenses',
+  deposits: 'deposits',
+  notes: 'notes',
+  activity_log: 'activity',
+};
+const PROFILE_DOC = 'profile';
+// Never stored in the cloud.
+const LOCAL_ONLY_KEYS = new Set(['delete_password']);
+
+const baseKeyOf = (ownerId: string, fullKey: string) => {
+  const prefix = `rentals_${ownerId}_`;
+  return fullKey.startsWith(prefix) ? fullKey.slice(prefix.length) : fullKey;
+};
+
+/**
+ * Syncs one local key to its cloud document.
  */
   export const syncToFirebase = async (ownerId: string, key: string, data: any) => {
     if (!ownerId || !db) return;
+    const base = baseKeyOf(ownerId, key);
+    if (LOCAL_ONLY_KEYS.has(base)) return;
     try {
-      const userRef = doc(db, "users", ownerId);
+      const listDoc = LIST_DOCS[base];
+      const write = listDoc
+        ? setDoc(doc(db, "users", ownerId, "data", listDoc), { items: Array.isArray(data) ? data : [] })
+        : setDoc(doc(db, "users", ownerId, "data", PROFILE_DOC), { [base]: data ?? '' }, { merge: true });
       await new Promise<void>((resolve, reject) => {
         const timeoutId = setTimeout(() => reject(new Error('Firebase Sync Timeout')), 10000);
-        setDoc(userRef, { [key]: data }, { merge: true })
+        write
           .then(() => {
             clearTimeout(timeoutId);
             resolve();
@@ -61,16 +94,28 @@ try {
       console.warn("Firebase Sync suppressed (offline or error):", error);
     }
   };
-  
+
+  /** The owner's data as { "rentals_<ownerId>_<key>": value }, from whichever layout the account has. */
   export const fetchFromFirebase = async (ownerId: string): Promise<any> => {
     if (!ownerId || !db) return null;
     try {
-      const userRef = doc(db, "users", ownerId);
-      // Use getDoc with a faster fail-safe
-      const docSnap = await getDoc(userRef);
-      if (docSnap.exists()) {
-        return docSnap.data();
-      }
+      const [snap, oldSnap] = await Promise.all([
+        getDocs(collection(db, "users", ownerId, "data")),
+        getDoc(doc(db, "users", ownerId)),
+      ]);
+      if (snap.empty && !oldSnap.exists()) return null;
+      // Old single-document layout first; anything already in the new layout wins over it.
+      const out: Record<string, any> = oldSnap.exists() ? { ...oldSnap.data() } : {};
+      const listKeyOf = Object.fromEntries(Object.entries(LIST_DOCS).map(([k, d]) => [d, k]));
+      snap.forEach(d => {
+        const data = d.data();
+        if (d.id === PROFILE_DOC) {
+          Object.entries(data).forEach(([k, v]) => { if (!LOCAL_ONLY_KEYS.has(k)) out[`rentals_${ownerId}_${k}`] = v; });
+        } else if (listKeyOf[d.id]) {
+          out[`rentals_${ownerId}_${listKeyOf[d.id]}`] = Array.isArray(data.items) ? data.items : [];
+        }
+      });
+      return out;
     } catch (error) {
       console.warn("Firebase Fetch suppressed (offline or error):", error);
     }

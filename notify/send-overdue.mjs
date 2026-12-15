@@ -90,6 +90,23 @@ const contractsMessage = (items) => {
   return { title, body, url: linkFor(items), kind: 'contracts' };
 };
 
+// An owner's tenants and payments in the "rentals_<ownerId>_<key>" shape overdue.mjs expects.
+// Moved accounts keep them in users/{ownerId}/data/{tenants,payments} as { items }; accounts not
+// moved yet have them as fields of users/{ownerId}. The new documents win when both exist.
+const readOwnerData = async (ownerRef) => {
+  const ownerId = ownerRef.id;
+  const [oldSnap, tenantsSnap, paymentsSnap] = await Promise.all([
+    ownerRef.get(),
+    ownerRef.collection('data').doc('tenants').get(),
+    ownerRef.collection('data').doc('payments').get(),
+  ]);
+  if (!oldSnap.exists && !tenantsSnap.exists && !paymentsSnap.exists) return null;
+  const out = { ...(oldSnap.data() || {}) };
+  if (tenantsSnap.exists) out[`rentals_${ownerId}_tenants`] = tenantsSnap.get('items') || [];
+  if (paymentsSnap.exists) out[`rentals_${ownerId}_payments`] = paymentsSnap.get('items') || [];
+  return out;
+};
+
 async function main() {
   const today = todayInRiyadh();
   console.log(`Mode: ${DRY_RUN ? 'DRY RUN (nothing sent)' : 'SEND'} — date ${today.toISOString().slice(0, 10)}`);
@@ -98,7 +115,7 @@ async function main() {
 
   for (const ownerRef of ownerRefs) {
     const ownerId = ownerRef.id;
-    const ownerDoc = (await ownerRef.get()).data();
+    const ownerDoc = await readOwnerData(ownerRef);
     if (!ownerDoc) continue;
     const groups = groupPayments(findOpenPayments(ownerId, ownerDoc, today));
     const contracts = findExpiringContracts(ownerId, ownerDoc, today);

@@ -1,5 +1,5 @@
 import { tr } from '../utils/tr';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { notify } from '../components/Toaster';
 import { ArrowDownUp, Banknote, CalendarDays, CircleCheck, ClipboardList, type AppIcon, Share2 } from '../components/icons';
 import { useParams } from 'react-router-dom';
@@ -13,6 +13,7 @@ import { createRoot } from 'react-dom/client';
 import { SettingsProvider } from '../contexts/SettingsContext';
 import PrintableReport from '../components/PrintableReport';
 import DateRangeFilter from '../components/DateRangeFilter';
+import UnitFilter, { type UnitOption } from '../components/UnitFilter';
 import Modal from '../components/Modal';
 import { shareFile } from '../utils/shareUtils';
 import { Capacitor } from '@capacitor/core';
@@ -50,11 +51,34 @@ const RentalsReportPage: React.FC = () => {
     const { buildingName } = useParams<{ buildingName: string }>();
     const decodedBuildingName = buildingName ? decodeURIComponent(buildingName) : '';
     const { t } = useTranslation();
-    const { can, canAccessBuilding } = usePermissions();
+    const { can, canAccessBuilding, canAccessUnit } = usePermissions();
     const canViewReports = can('canViewReports');
 
     const [fromDate, setFromDate] = useState('');
     const [toDate, setToDate] = useState('');
+    // Empty = all units.
+    const [selectedUnits, setSelectedUnits] = useState<string[]>([]);
+    const byUnit = selectedUnits.length > 0;
+
+    useEffect(() => { setSelectedUnits([]); }, [decodedBuildingName]);
+
+    // Every unit with a tenant or a recorded payment, in number order.
+    const unitOptions = useMemo<UnitOption[]>(() => {
+        if (!decodedBuildingName) return [];
+        const names = new Map<string, string>();
+        getPaymentsByBuilding(decodedBuildingName).forEach(p => names.set(cleanFlatNo(p.tenantFlatNo), ''));
+        getTenantsByBuilding(decodedBuildingName).forEach(tnt => {
+            const unit = cleanFlatNo(tnt.flatNo);
+            const isPrevious = tnt.flatNo !== unit; // "-old-": a tenant who moved out
+            if (!isPrevious) names.set(unit, tnt.name);
+            else if (!names.has(unit)) names.set(unit, '');
+        });
+        return [...names]
+            .filter(([unit]) => unit && canAccessUnit(decodedBuildingName, unit))
+            .map(([unit, tenantName]) => ({ unit, tenantName }))
+            .sort((a, b) => a.unit.localeCompare(b.unit, 'en', { numeric: true }));
+    }, [decodedBuildingName, canAccessUnit]);
+    const selectedUnitsText = unitOptions.filter(o => selectedUnits.includes(o.unit)).map(o => o.unit).join('، ');
 
     const [reportData, setReportData] = useState({
         totalDue: 0,
@@ -62,6 +86,7 @@ const RentalsReportPage: React.FC = () => {
         totalExpenses: 0,
         netIncome: 0,
         totalDeposits: 0,
+        remaining: 0,
     });
     const [transactions, setTransactions] = useState<ReportTransaction[]>([]);
     const [dueRows, setDueRows] = useState<DueRow[]>([]);
@@ -95,14 +120,17 @@ const RentalsReportPage: React.FC = () => {
         setIsDetailOpen(false);
 
         if (!from || !to) {
-            setReportData({ totalDue: 0, totalPaid: 0, totalExpenses: 0, netIncome: 0, totalDeposits: 0 });
+            setReportData({ totalDue: 0, totalPaid: 0, totalExpenses: 0, netIncome: 0, totalDeposits: 0, remaining: 0 });
             setTransactions([]);
             setDueRows([]);
             return;
         }
 
-        const allPayments = getPaymentsByBuilding(decodedBuildingName);
-        const allExpenses = getExpenses(decodedBuildingName);
+        const allPayments = getPaymentsByBuilding(decodedBuildingName)
+            .filter(p => !byUnit || selectedUnits.includes(cleanFlatNo(p.tenantFlatNo)));
+        // Expenses and deposits belong to the whole building, so a report on some units leaves them out.
+        const allExpenses = byUnit ? [] : getExpenses(decodedBuildingName);
+        const allDeposits = byUnit ? [] : getDeposits(decodedBuildingName);
         const allTenants = getTenantsByBuilding(decodedBuildingName);
 
         const inRange = (dateStr: string) => {
@@ -169,7 +197,7 @@ const RentalsReportPage: React.FC = () => {
         });
 
         // Deposits are money coming back in (e.g. change returned from a purchase): they add to the net.
-        getDeposits(decodedBuildingName).forEach(d => {
+        allDeposits.forEach(d => {
             if (!inRange(d.date)) return;
             rows.push({
                 id: d.id,
@@ -189,12 +217,12 @@ const RentalsReportPage: React.FC = () => {
 
         const totalDeposits = rows.filter(r => r.kind === 'deposit').reduce((sum, r) => sum + r.amount, 0);
 
-        setReportData({ totalDue, totalPaid, totalExpenses, netIncome: totalPaid + totalDeposits - totalExpenses, totalDeposits });
+        const remaining = due.reduce((sum, r) => sum + Math.max(0, r.amount - r.paidAmount), 0);
+
+        setReportData({ totalDue, totalPaid, totalExpenses, netIncome: totalPaid + totalDeposits - totalExpenses, totalDeposits, remaining });
         setTransactions(rows);
         setDueRows(due);
-    }, [decodedBuildingName, fromDate, toDate]);
-
-    const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
+    }, [decodedBuildingName, fromDate, toDate, selectedUnits]);
 
     const kindLabel = (row: ReportTransaction) =>
         row.kind === 'rent' ? t('rentalsReportPage.typeRent') : row.kind === 'expense' ? t('rentalsReportPage.typeExpense') : t('rentalsReportPage.typeDeposit');
@@ -377,7 +405,7 @@ const RentalsReportPage: React.FC = () => {
 
     const handleShareReport = async () => {
         if (!fromDate || !toDate) {
-            setIsErrorModalOpen(true);
+            notify(t('rentalsReportPage.datesRequired'));
             return;
         }
 
@@ -398,14 +426,18 @@ const RentalsReportPage: React.FC = () => {
                 <PrintableReport
                     buildingName={decodedBuildingName}
                     reportTitle={t('printableReport.rentalsReportTitle')}
-                    subtitle={`${t('rentalsReportPage.from')} ${formatDateForUi(fromDate, '', '-')} ${t('rentalsReportPage.to')} ${formatDateForUi(toDate, '', '-')}`}
+                    subtitle={`${t('rentalsReportPage.from')} ${formatDateForUi(fromDate, '', '-')} ${t('rentalsReportPage.to')} ${formatDateForUi(toDate, '', '-')}${byUnit ? ` · ${tr('الوحدات')}: ${selectedUnitsText}` : ''}`}
                 >
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.75rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${byUnit ? 3 : 4}, 1fr)`, gap: '0.75rem' }}>
                         {[
                             { label: t('rentalsReportPage.totalDue'), value: reportData.totalDue, color: '#0284c7' },
                             { label: t('rentalsReportPage.totalPaid'), value: reportData.totalPaid, color: '#16a34a' },
-                            { label: t('rentalsReportPage.totalExpenses'), value: reportData.totalExpenses, color: '#dc2626' },
-                            { label: t('rentalsReportPage.netIncome'), value: reportData.netIncome, color: '#0f172a' },
+                            ...(byUnit ? [
+                                { label: tr('المتبقي'), value: reportData.remaining, color: '#c2410c' },
+                            ] : [
+                                { label: t('rentalsReportPage.totalExpenses'), value: reportData.totalExpenses, color: '#dc2626' },
+                                { label: t('rentalsReportPage.netIncome'), value: reportData.netIncome, color: '#0f172a' },
+                            ]),
                         ].map(k => (
                             <div key={k.label} style={{ border: '1px solid #e2e8f0', borderTop: `4px solid ${k.color}`, borderRadius: '12px', padding: '0.9rem 0.9rem 0.8rem', backgroundColor: '#fff' }}>
                                 <p style={{ margin: 0, fontSize: '0.78rem', fontWeight: 700, color: '#64748b' }}>{k.label}</p>
@@ -414,8 +446,8 @@ const RentalsReportPage: React.FC = () => {
                         ))}
                     </div>
                     <div style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.7rem 1rem', borderRadius: '12px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', fontSize: '0.82rem', color: '#475569' }}>
-                        <span>{t('rentalsReportPage.totalDeposits')}: <b style={{ fontFamily: 'Inter, sans-serif', color: '#0284c7' }}>+{reportData.totalDeposits.toFixed(2)}</b></span>
-                        <span>{t('rentalsReportPage.netIncomeHint')}</span>
+                        {!byUnit && <span>{t('rentalsReportPage.totalDeposits')}: <b style={{ fontFamily: 'Inter, sans-serif', color: '#0284c7' }}>+{reportData.totalDeposits.toFixed(2)}</b></span>}
+                        <span>{byUnit ? tr('بدون المصاريف والإيداعات لأنها مسجلة على العمارة كلها') : t('rentalsReportPage.netIncomeHint')}</span>
                         <span>{tr('نسبة التحصيل')}: <b dir="ltr" style={{ fontFamily: 'Inter, sans-serif', color: '#0f172a', unicodeBidi: 'isolate' }}>{reportData.totalDue > 0 ? Math.round((reportData.totalPaid / reportData.totalDue) * 100) : 0}%</b></span>
                     </div>
                     {renderPrintTransactions()}
@@ -436,7 +468,7 @@ const RentalsReportPage: React.FC = () => {
             pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, canvas.width, canvas.height);
 
             const pdfBlob = pdf.output('blob');
-            const fileName = `${t('rentalsReportPage.shareReportTitle')} - ${decodedBuildingName}.pdf`;
+            const fileName = `${t('rentalsReportPage.shareReportTitle')} - ${decodedBuildingName}${byUnit ? ` - ${tr('وحدة')} ${selectedUnitsText}` : ''}.pdf`;
 
             if (Capacitor.isNativePlatform()) {
                 try {
@@ -567,7 +599,12 @@ const RentalsReportPage: React.FC = () => {
                             setToDate('');
                         }}
                     />
-                    <button onClick={handleShareReport} disabled={isSharing} className={`mt-2 w-full flex items-center justify-center gap-2 bg-slate-950 dark:bg-white dark:text-slate-950 text-white px-4 py-2.5 rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 text-sm font-bold shadow-soft active:scale-[0.98] ${isSharing ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                    {unitOptions.length > 0 && (
+                        <div className="mt-3">
+                            <UnitFilter units={unitOptions} selected={selectedUnits} onChange={setSelectedUnits} />
+                        </div>
+                    )}
+                    <button onClick={handleShareReport} disabled={isSharing} className={`mt-3 w-full flex items-center justify-center gap-2 bg-slate-950 dark:bg-white dark:text-slate-950 text-white px-4 py-2.5 rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 text-sm font-bold shadow-soft active:scale-[0.98] ${isSharing ? 'opacity-70 cursor-not-allowed' : ''}`}>
                             {isSharing ? (
                                 <>
                                     <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -587,8 +624,17 @@ const RentalsReportPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-                {kpiCards.map(card => renderCard(card))}
+                {kpiCards.filter(card => !byUnit || card.key !== 'expenses').map(card => renderCard(card))}
 
+                {byUnit ? (
+                <div className="brand-hero col-span-2 rounded-[1.75rem] p-4 text-white">
+                    <h3 className="text-xs font-bold text-white/75">{tr('المتبقي')}</h3>
+                    <p className={`mt-1 text-2xl font-black font-inter ${reportData.remaining > 0 ? 'text-amber-300' : 'text-emerald-300'}`}>
+                        {reportData.remaining.toFixed(2)}
+                    </p>
+                    <p className="mt-1 text-[11px] font-bold text-white/60">{tr('بدون المصاريف والإيداعات لأنها مسجلة على العمارة كلها')}</p>
+                </div>
+                ) : (
                 <div className="brand-hero rounded-[1.75rem] p-4 text-white">
                     <div className="flex items-center gap-2 mb-2">
                         <span className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
@@ -609,7 +655,7 @@ const RentalsReportPage: React.FC = () => {
                         </div>
                     )}
                 </div>
-
+                )}
             </div>
 
             <div className="mt-4 bg-white dark:bg-slate-900/80 rounded-3xl shadow-soft border border-slate-200/70 dark:border-slate-700/60 p-4">
@@ -621,6 +667,7 @@ const RentalsReportPage: React.FC = () => {
                     {hasDateRange
                         ? `${formatDateForDisplayPadded(fromDate, '', '-')} — ${formatDateForDisplayPadded(toDate, '', '-')}`
                         : t('rentalsReportPage.datesRequired')}
+                    {hasDateRange && byUnit && ` · ${tr('الوحدات')}: ${selectedUnitsText}`}
                 </p>
                 {hasDateRange ? renderRows(combinedRows) : (
                     <div className="text-center text-slate-500 dark:text-slate-400 text-sm py-6">
@@ -658,26 +705,6 @@ const RentalsReportPage: React.FC = () => {
                             {t('share.downloadButton')}
                         </a>
                     )}
-                </div>
-            </Modal>
-
-            <Modal
-                isOpen={isErrorModalOpen}
-                onClose={() => setIsErrorModalOpen(false)}
-                title={t('rentalsReportPage.validationErrorTitle')}
-            >
-                <div className="text-center space-y-4">
-                    <p className="text-slate-700 dark:text-slate-300 text-lg">
-                        {t('rentalsReportPage.datesRequired')}
-                    </p>
-                    <div className="flex justify-center mt-6">
-                        <button
-                            onClick={() => setIsErrorModalOpen(false)}
-                            className="bg-slate-950 dark:bg-white dark:text-slate-950 text-white px-6 py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors"
-                        >
-                            {t('settings.buttons.back')}
-                        </button>
-                    </div>
                 </div>
             </Modal>
         </Layout>
